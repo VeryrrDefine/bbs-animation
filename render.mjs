@@ -1,0 +1,148 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { chromium } from 'playwright-core';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const FILM_URL = pathToFileURL(path.join(__dirname, 'film.html')).href;
+const FPS = 30;
+const DURATION = 40;
+const TOTAL_FRAMES = FPS * DURATION;
+const EXECUTABLE = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
+
+const args = process.argv.slice(2);
+const hasFlag = (name) => args.includes(name);
+const getOption = (name, fallback) => {
+  const prefix = `${name}=`;
+  const hit = args.find((a) => a.startsWith(prefix));
+  return hit ? hit.slice(prefix.length) : fallback;
+};
+
+const mode = hasFlag('--all')
+  ? 'all'
+  : hasFlag('--frames')
+    ? 'frames'
+    : hasFlag('--encode')
+      ? 'encode'
+      : 'preview';
+
+function ensureDir(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+}
+
+function encodeVideo() {
+  const framesDir = path.join(__dirname, 'frames');
+  const outFile = path.join(__dirname, 'bbs-story.mp4');
+  const audioFile = path.join(__dirname, 'audio.wav');
+  const ffArgs = [
+    '-y',
+    '-framerate', String(FPS),
+    '-i', path.join(framesDir, '%05d.png')
+  ];
+  if (fs.existsSync(audioFile)) {
+    ffArgs.push('-i', audioFile);
+  }
+  ffArgs.push(
+    '-c:v', 'libx264',
+    '-preset', 'slow',
+    '-crf', '17',
+    '-pix_fmt', 'yuv420p',
+    '-r', String(FPS),
+    '-movflags', '+faststart'
+  );
+  if (fs.existsSync(audioFile)) {
+    ffArgs.push('-c:a', 'aac', '-b:a', '160k', '-shortest');
+  }
+  ffArgs.push(outFile);
+  console.log('Encoding:', 'ffmpeg', ffArgs.join(' '));
+  execFileSync('ffmpeg', ffArgs, { stdio: 'inherit' });
+  console.log('Wrote', outFile);
+}
+
+async function openFilm() {
+  const browser = await chromium.launch({
+    executablePath: EXECUTABLE,
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=1',
+      '--font-render-hinting=none',
+      '--disable-lcd-text'
+    ]
+  });
+  const page = await browser.newPage({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 1
+  });
+  page.on('pageerror', (err) => console.error('[pageerror]', err));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') console.error('[console]', msg.text());
+  });
+  await page.goto(FILM_URL, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.filmReady === true, null, { timeout: 30000 });
+  return { browser, page };
+}
+
+async function renderFrame(page, time, filePath) {
+  await page.evaluate((t) => {
+    window.renderAt(t);
+  }, time);
+  await page.evaluate(() => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  }));
+  await page.screenshot({ path: filePath, type: 'png' });
+}
+
+async function preview() {
+  const times = getOption('--times', '0.9,4.5,6.1,6.6,7.5,8.4,10.8,13.0,15.6,18.0,19.3,20.4,22.0,23.8,27.0,29.3,29.75,31.0,36.8,39.0')
+    .split(',')
+    .map((x) => parseFloat(x.trim()))
+    .filter((x) => Number.isFinite(x));
+  const outDir = path.join(__dirname, 'preview');
+  ensureDir(outDir);
+  const { browser, page } = await openFilm();
+  try {
+    for (const time of times) {
+      const file = path.join(outDir, `t_${time.toFixed(2).replace('.', '_')}.png`);
+      await renderFrame(page, time, file);
+      console.log('Preview', time.toFixed(2), '->', path.relative(__dirname, file));
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function renderAllFrames() {
+  const framesDir = path.join(__dirname, 'frames');
+  fs.rmSync(framesDir, { recursive: true, force: true });
+  ensureDir(framesDir);
+  const { browser, page } = await openFilm();
+  try {
+    const started = Date.now();
+    for (let i = 0; i < TOTAL_FRAMES; i++) {
+      const time = i / FPS;
+      const file = path.join(framesDir, `${String(i).padStart(5, '0')}.png`);
+      await renderFrame(page, time, file);
+      if (i % 150 === 0 || i === TOTAL_FRAMES - 1) {
+        const elapsed = ((Date.now() - started) / 1000).toFixed(1);
+        console.log(`Frame ${i + 1}/${TOTAL_FRAMES} (t=${time.toFixed(2)}s) — ${elapsed}s`);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+if (mode === 'preview') {
+  await preview();
+} else if (mode === 'frames') {
+  await renderAllFrames();
+} else if (mode === 'encode') {
+  encodeVideo();
+} else if (mode === 'all') {
+  await renderAllFrames();
+  encodeVideo();
+}
