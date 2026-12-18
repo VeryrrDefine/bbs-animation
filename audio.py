@@ -254,7 +254,7 @@ for v in mix:
     x = clamp(v * gain, -1.0, 1.0)
     frames += struct.pack('<h', int(round(x * 32767)))
 
-with wave.open('/home/veryrrd/projects/bbs-animation/audio.wav', 'wb') as w:
+with wave.open('audio.wav', 'wb') as w:
     w.setnchannels(1)
     w.setsampwidth(2)
     w.setframerate(SR)
