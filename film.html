@@ -287,6 +287,34 @@
       display: none;
     }
 
+    /* #1007 消失后的虚线空槽 */
+    .post-slot {
+      display: none;
+      border: 1px dashed rgba(148, 180, 220, .28);
+      background: rgba(10, 17, 32, .35);
+      opacity: 0;
+    }
+
+    .post-slot.show {
+      display: grid;
+    }
+
+    .post-slot .post-tag {
+      color: var(--ink-3);
+      border-color: var(--line);
+      opacity: .75;
+    }
+
+    .post-slot .post-title {
+      color: var(--ink-2);
+      letter-spacing: .04em;
+    }
+
+    .post-slot .post-date,
+    .post-slot .post-replies {
+      opacity: .75;
+    }
+
     .post-tag {
       display: inline-block;
       padding: 2px 0;
@@ -605,9 +633,19 @@
     }
 
     .fake-textarea {
+      position: relative;
       min-height: 104px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+    }
+
+    #typedMeasure {
+      position: absolute;
+      left: 13px;
+      top: 11px;
+      visibility: hidden;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     .fake-textarea.focused {
@@ -801,10 +839,59 @@
       pointer-events: none;
       opacity: 1;
     }
+
+    /* ===== 全屏缩放（屏幕放大） ===== */
+    #world {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: 0 0;
+    }
+
+    /* ===== 字幕 ===== */
+    #subtitle {
+      position: absolute;
+      left: 50%;
+      bottom: 64px;
+      z-index: 90;
+      display: flex;
+      align-items: baseline;
+      max-width: 1640px;
+      box-sizing: border-box;
+      padding: 12px 34px 14px;
+      border: 1px solid rgba(34, 211, 238, .28);
+      border-radius: 4px;
+      background: rgba(4, 7, 13, .82);
+      box-shadow: 0 14px 44px rgba(0, 0, 0, .5);
+      font: 500 42px/1.45 var(--serif);
+      letter-spacing: .02em;
+      color: #eef8ff;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+
+    #subtitle .speaker {
+      color: var(--accent);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    #subtitle .speaker:empty {
+      display: none;
+    }
+
+    #subtitle .speaker::after {
+      content: "：";
+    }
   </style>
 </head>
 
 <body>
+  <div id="world">
   <div id="desktop">
     <div class="window" id="browserWindow">
       <div class="chrome">
@@ -877,6 +964,16 @@
                       </div>
                       <time class="post-date">2026-12-18</time>
                       <span class="post-replies"><strong>4</strong> 回复</span>
+                    </article>
+
+                    <article class="post post-slot" id="post1007Slot" aria-hidden="true">
+                      <span class="post-tag">综合</span>
+                      <div>
+                        <h3 class="post-title">#1007 · 已删除</h3>
+                        <p class="post-meta">该帖子不存在或已被删除</p>
+                      </div>
+                      <time class="post-date">—</time>
+                      <span class="post-replies"><strong>0</strong> 回复</span>
                     </article>
 
                     <article class="post" id="post1007">
@@ -1135,7 +1232,7 @@
                     </div>
                     <div class="fake-field">
                       内容
-                      <div class="fake-textarea empty" id="fakeTextarea" data-placeholder="输入一段虚构回复…"><span id="typedText"></span><span class="caret" id="typingCaret"></span></div>
+                      <div class="fake-textarea empty" id="fakeTextarea" data-placeholder="输入一段虚构回复…"><span id="typedMeasure" aria-hidden="true">这帖子写的啥啊，全是乱码？</span><span id="typedText"></span><span class="caret" id="typingCaret"></span></div>
                     </div>
                     <div class="reply-actions">
                       <span class="hint" id="filmReplyStatus">[ 演示模式 · 仅本地保存 ]</span>
@@ -1175,6 +1272,14 @@
     </svg>
   </div>
   <div id="clickRipple"></div>
+  </div>
+
+  <!-- ===== 字幕 ===== -->
+  <div id="subtitle" aria-hidden="true">
+    <span class="speaker" id="subtitleSpeaker"></span>
+    <span id="subtitleText"></span>
+  </div>
+
   <div id="blackout"></div>
 
   <script src="film.js"></script>
