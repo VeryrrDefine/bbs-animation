@@ -4,6 +4,7 @@
   "description": "Code-rendered short film about the late-night BBS thread #1007.",
   "private": true,
   "scripts": {
+    "cover": "node render-cover.mjs",
     "preview": "node render.mjs --preview",
     "audio": "python3 audio.py",
     "frames": "node render.mjs --frames",

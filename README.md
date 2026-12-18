@@ -9,12 +9,15 @@ replies: “这帖子我啥时候发的，怎么全是乱码，删了” — the
 ## Final output
 
 - `bbs-story.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 40 s
+- `cover.png` — 1920×1080 cover art (`cover.html`, re-render with `npm run cover`)
 
 ## Source files
 
 | File         | Purpose                                                                 |
 | ------------ | ----------------------------------------------------------------------- |
 | `film.html`  | All scenes and styling (index page, thread page, overlays, cursor)      |
+| `cover.html` | Cover art layout/styling (rendered to `cover.png`)                      |
+| `render-cover.mjs` | Renders `cover.html` to `cover.png` with Playwright               |
 | `film.js`    | Deterministic timeline: `window.renderAt(seconds)`                      |
 | `audio.py`   | Synthesizes all SFX into `audio.wav` (no external audio assets)         |
 | `audio.wav`  | Generated soundtrack (ambient hum, clicks, typing, ping, glitch, thump) |
