@@ -49,12 +49,17 @@ Or step by step:
 ```bash
 python3 audio.py           # regenerate audio.wav
 node render.mjs --preview  # key stills into preview/
-node render.mjs --frames   # render 1380 frames into frames/
-node render.mjs --encode   # encode bbs-story.mp4 from frames/ + audio.wav
-node render-cover.mjs      # render cover.png
+node render.mjs --frames               # render 1380 frames (auto workers)
+node render.mjs --frames --workers=6   # override parallelism (4–6 works well on 8 cores)
+node render.mjs --encode               # encode bbs-story.mp4 from frames/ + audio.wav
+node render-cover.mjs                  # render cover.png
 ```
 
-Rendering all 1380 frames takes roughly 3–4 minutes on this machine.
+Frame rendering runs multiple headless Chromium instances in parallel and
+pulls frames from a shared queue (good load balancing). The default is 4
+workers on an 8-core machine; raise it with `--workers=N` (or `WORKERS=N`) as
+long as you have roughly 300 MB of free RAM per worker. ffmpeg/x264 already
+multi-threads its own encode.
 
 ## Timeline (seconds)
 
