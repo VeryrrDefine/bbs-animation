@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FILM_URL = pathToFileURL(path.join(__dirname, 'film.html')).href;
 const FPS = 30;
-const DURATION = 45;
+const DURATION = 46;
 const TOTAL_FRAMES = FPS * DURATION;
 const EXECUTABLE = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
 
@@ -97,7 +97,7 @@ async function renderFrame(page, time, filePath) {
 }
 
 async function preview() {
-  const times = getOption('--times', '0.9,4.6,5.8,7.2,7.7,8.5,9.0,10.5,13.5,15.4,17.8,19.9,20.4,21.5,22.3,22.6,22.9,23.2,23.4,23.7,24.2,24.6,25.0,25.4,25.9,29.8,30.4,30.9,31.1,31.5,32.2,33.4,34.5,36.0,37.0,38.5,41.5,44.0')
+  const times = getOption('--times', '0.9,4.6,5.8,7.2,7.7,8.5,9.0,10.5,13.5,15.4,17.8,19.9,20.4,21.5,22.3,22.6,22.9,23.2,23.4,23.75,23.95,24.3,24.8,25.1,25.6,25.95,26.3,26.7,29.8,30.8,31.3,31.5,31.65,32.2,33.6,34.5,36.0,37.4,38.5,41.8,45.0')
     .split(',')
     .map((x) => parseFloat(x.trim()))
     .filter((x) => Number.isFinite(x));

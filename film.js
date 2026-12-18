@@ -2,7 +2,7 @@
   'use strict';
 
   var FPS = 30;
-  var DURATION = 45;
+  var DURATION = 46;
 
   var T = {
     introEnd: 1.0,
@@ -16,14 +16,15 @@
     submitClick: 19.85,
     viewerReplyIn: 20.03,
     viewerScrollEnd: 20.6,
-    clockFlip: 23.3,
-    notify: 23.42,
-    lordReplyIn: 23.6,
-    scrollLordEnd: 24.35,
-    glitchOutStart: 30.6,
-    cut: 31.2,
-    fadeOutStart: 40.8,
-    fadeOutEnd: 43.2
+    clockFlip: 23.8,
+    notify: 25.05,
+    lordReplyIn: 25.2,
+    scrollLordEnd: 25.95,
+    glitchPreStart: 30.4,
+    glitchOutStart: 31.0,
+    cut: 31.6,
+    fadeOutStart: 41.2,
+    fadeOutEnd: 43.6
   };
 
   // 全屏缩放时段（放大中心 = 目标文字中心）
@@ -43,18 +44,16 @@
     z4Start: 20.03,
     z4End: 20.75,
     z5In: 22.7,
-    z5Full: 23.28,
-    z5OutStart: 23.9,
-    z5OutEnd: 24.5,
-    z6In: 24.55,
-    z6Full: 25.15,
-    z7MorphStart: 25.05,
-    z7MorphEnd: 25.75,
-    z67End: 31.2,
-    z8In: 33.0,
-    z8Full: 33.55,
-    z8OutStart: 36.65,
-    z8OutEnd: 37.2
+    z5Full: 23.25,
+    z5OutStart: 24.2,
+    z5OutEnd: 24.9,
+    z7In: 26.05,
+    z7Full: 26.85,
+    z7End: 31.6,
+    z8In: 33.4,
+    z8Full: 33.95,
+    z8OutStart: 37.05,
+    z8OutEnd: 37.6
   };
 
   var TYPED_TEXT = '这帖子写的啥啊，全是乱码？';
@@ -77,8 +76,8 @@
   var SUBTITLES = [
     { in: 1.0, out: 4.0, speaker: '', text: '凌晨 00:12，深夜论坛。' },
     { in: 20.4, out: 22.7, speaker: '访客', text: '「这帖子写的啥啊，全是乱码？」' },
-    { in: 25.2, out: 30.4, speaker: '楼主', text: '「这帖子我啥时候发的，怎么全是乱码，删了」' },
-    { in: 33.0, out: 37.2, speaker: '', text: '第 1007 号帖子，消失了。' }
+    { in: 26.5, out: 30.8, speaker: '楼主', text: '「这帖子我啥时候发的，怎么全是乱码，删了」' },
+    { in: 33.4, out: 37.6, speaker: '', text: '第 1007 号帖子，消失了。' }
   ];
 
   function clamp(v, lo, hi) {
@@ -260,23 +259,16 @@
       scale = 1 + (2.7 - 1) * e5;
       fx = c5.x;
       fy = c5.y;
-    } else if (t >= ZOOM_T.z6In && t < ZOOM_T.z67End) {
-      // ⑥ 通知条 → ⑦ 楼主回复
-      var e6 = easeInOutSine(smooth(t, ZOOM_T.z6In, ZOOM_T.z6Full));
-      var rT = textRectOf(toast);
-      var cT = centerOfRect(rT);
-      fx = cT.x;
-      fy = cT.y;
-      if (t >= ZOOM_T.z7MorphStart) {
-        var rL = textRectOf(lordReply.querySelector('.floor-body p'));
-        var cL = centerOfRect(rL);
-        var u7 = easeInOutSine(smooth(t, ZOOM_T.z7MorphStart, ZOOM_T.z7MorphEnd));
-        fx = lerp(cT.x, cL.x, u7);
-        fy = lerp(cT.y, cL.y, u7);
-      }
-      scale = 1 + (2.5 - 1) * e6;
+    } else if (t >= ZOOM_T.z7In && t < ZOOM_T.z7End) {
+      // ⑦ 直接聚焦 7 楼楼主新回复文字
+      var rL = textRectOf(lordReply.querySelector('.floor-body p'));
+      var cL = centerOfRect(rL);
+      var e7 = easeInOutSine(smooth(t, ZOOM_T.z7In, ZOOM_T.z7Full));
+      scale = 1 + (2.5 - 1) * e7;
+      fx = cL.x;
+      fy = cL.y;
       if (glitch > 0.01) {
-        scale += (rand(frameSeed * 8.3) - 0.5) * 0.055 * glitch * e6;
+        scale += (rand(frameSeed * 8.3) - 0.5) * 0.055 * glitch * e7;
         shakeX = (rand(frameSeed * 9.7) - 0.5) * 22 * glitch;
         shakeY = (rand(frameSeed * 4.3) - 0.5) * 10 * glitch;
       }
@@ -422,7 +414,7 @@
 
     // --- Toast ---
     var toastIn = smooth(t, T.notify, T.notify + 0.24);
-    var toastOut = 1 - smooth(t, 25.9, 26.3);
+    var toastOut = 1 - smooth(t, 26.45, 26.85);
     var toastOpacity = toastIn * toastOut;
     toast.style.opacity = String(toastOpacity);
     toast.style.transform = 'translateY(' + (-10 * (1 - toastIn)).toFixed(2) + 'px)';
@@ -462,7 +454,7 @@
     if (t >= 7.55 && t < 8.0) glitch = Math.max(glitch, 0.75);
     if (t >= 8.42 && t < 8.74) glitch = Math.max(glitch, 0.5);
     if (t >= 9.25 && t < 9.44) glitch = Math.max(glitch, 0.28);
-    if (t >= 30.0 && t < T.glitchOutStart) glitch = Math.max(glitch, 0.18 + 0.27 * smooth(t, 30.0, 30.6));
+    if (t >= T.glitchPreStart && t < T.glitchOutStart) glitch = Math.max(glitch, 0.18 + 0.27 * smooth(t, T.glitchPreStart, T.glitchOutStart));
     if (t >= T.glitchOutStart && t < T.cut) {
       glitch = Math.max(glitch, 0.55 + 0.45 * smooth(t, T.glitchOutStart, T.cut));
     }
