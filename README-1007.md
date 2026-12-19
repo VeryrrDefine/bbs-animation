@@ -10,25 +10,25 @@ burned-in subtitles that stay fixed while the screen scales.
 
 ## Final output
 
-- `bbs-story.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 46 s
-- `cover.png` — 1920×1080 cover art (`cover.html`, re-render with `npm run cover`)
-- `SCRIPT.md` — full 46 s script with full-screen zoom and subtitle cues
+- `bbs-story-1007.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 46 s
+- `cover-1007.png` — 1920×1080 cover art (`cover-1007.html`, re-render with `npm run cover`)
+- `SCRIPT-1007.md` — full 46 s script with full-screen zoom and subtitle cues
 
 ## Source files
 
 | File         | Purpose                                                                 |
 | ------------ | ----------------------------------------------------------------------- |
-| `film.html`  | All scenes, full-screen zoom wrapper, subtitles and styling             |
-| `cover.html` | Cover art layout/styling (rendered to `cover.png`)                      |
-| `render-cover.mjs` | Renders `cover.html` to `cover.png` with Playwright               |
-| `film.js`    | Deterministic timeline / full-screen zoom / subtitles: `renderAt(s)`    |
-| `audio.py`   | Synthesizes all SFX into `audio.wav` (no external audio assets)         |
-| `audio.wav`  | Generated soundtrack (ambient, clicks, typing, ping, glitch, mag blips) |
-| `render.mjs` | Playwright frame capture + ffmpeg encoding                              |
-| `render.sh`  | One-shot rebuild script (manual run; not executed automatically)        |
-| `SCRIPT.md`  | 46 s script: shot list, full-screen zoom cues, subtitles                 |
-| `assets/`    | Site CSS + JetBrains Mono font copied from the homepage project         |
-| `preview/`   | Sample stills at key timestamps                                         |
+| `film-1007.html`  | All scenes, full-screen zoom wrapper, subtitles and styling       |
+| `cover-1007.html` | Cover art layout/styling (rendered to `cover-1007.png`)           |
+| `render-cover-1007.mjs` | Renders `cover-1007.html` to `cover-1007.png` with Playwright |
+| `film-1007.js`    | Deterministic timeline / full-screen zoom / subtitles: `renderAt(s)` |
+| `audio-1007.py`   | Synthesizes all SFX into `audio-1007.wav` (no external audio assets) |
+| `audio-1007.wav`  | Generated soundtrack (ambient, clicks, typing, ping, glitch, mag blips) |
+| `render-1007.mjs` | Playwright frame capture + ffmpeg encoding                        |
+| `render-1007.sh`  | One-shot rebuild script                                           |
+| `SCRIPT-1007.md`  | 46 s script: shot list, full-screen zoom cues, subtitles           |
+| `assets/`         | Site CSS + JetBrains Mono font copied from the homepage project   |
+| `preview-1007/`   | Sample stills at key timestamps                                   |
 
 ## Requirements
 
@@ -41,18 +41,18 @@ burned-in subtitles that stay fixed while the screen scales.
 
 ```bash
 npm install
-bash render.sh             # full rebuild: audio + 1380 frames + mp4 + cover
+bash render-1007.sh        # full rebuild: audio + 1380 frames + mp4 + cover
 ```
 
 Or step by step:
 
 ```bash
-python3 audio.py           # regenerate audio.wav
-node render.mjs --preview  # key stills into preview/
-node render.mjs --frames               # render 1380 frames (auto workers)
-node render.mjs --frames --workers=6   # override parallelism (4–6 works well on 8 cores)
-node render.mjs --encode               # encode bbs-story.mp4 from frames/ + audio.wav
-node render-cover.mjs                  # render cover.png
+python3 audio-1007.py           # regenerate audio-1007.wav
+node render-1007.mjs --preview  # key stills into preview-1007/
+node render-1007.mjs --frames               # render 1380 frames (auto workers)
+node render-1007.mjs --frames --workers=6   # override parallelism (4–6 works well on 8 cores)
+node render-1007.mjs --encode               # encode bbs-story-1007.mp4 from frames-1007/ + audio-1007.wav
+node render-cover-1007.mjs                  # render cover-1007.png
 ```
 
 Frame rendering runs multiple headless Chromium instances in parallel and
@@ -81,4 +81,4 @@ multi-threads its own encode.
 - `41.2–43.6` fade to black; `43.6–46.0` black tail
 
 The clock is fixed to the film (no real time), and post data is embedded in
-`film.html` so renders are deterministic. Audio event times match `film.js`.
+`film-1007.html` so renders are deterministic. Audio event times match `film-1007.js`.

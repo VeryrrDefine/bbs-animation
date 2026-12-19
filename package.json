@@ -1,15 +1,15 @@
 {
   "name": "bbs-animation",
   "version": "1.0.0",
-  "description": "Code-rendered short film about the late-night BBS thread #1007.",
+  "description": "Code-rendered short films for the late-night BBS threads #1007 and #1008.",
   "private": true,
   "scripts": {
-    "cover": "node render-cover.mjs",
-    "preview": "node render.mjs --preview",
-    "audio": "python3 audio.py",
-    "frames": "node render.mjs --frames",
-    "encode": "node render.mjs --encode",
-    "all": "node render.mjs --all"
+    "cover": "node render-cover-1007.mjs",
+    "preview": "node render-1007.mjs --preview",
+    "audio": "python3 audio-1007.py",
+    "frames": "node render-1007.mjs --frames",
+    "encode": "node render-1007.mjs --encode",
+    "all": "node render-1007.mjs --all"
   },
   "dependencies": {
     "playwright-core": "^1.66.1"

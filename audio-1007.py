@@ -10,7 +10,7 @@ SR = 48000
 DURATION = 46.0
 N = int(SR * DURATION)
 
-# Timeline constants (keep in sync with film.js)
+# Timeline constants (keep in sync with film-1007.js)
 TYPE_START = 15.15
 TYPE_INTERVALS = [0.3, 0.24, 0.22, 0.26, 0.2, 0.24, 0.22, 0.42, 0.24, 0.2, 0.26, 0.26, 0.24]
 TYPE_COUNT = 13
@@ -254,10 +254,10 @@ for v in mix:
     x = clamp(v * gain, -1.0, 1.0)
     frames += struct.pack('<h', int(round(x * 32767)))
 
-with wave.open('audio.wav', 'wb') as w:
+with wave.open('audio-1007.wav', 'wb') as w:
     w.setnchannels(1)
     w.setsampwidth(2)
     w.setframerate(SR)
     w.writeframes(bytes(frames))
 
-print('Wrote audio.wav', f'({N / SR:.1f}s, {SR} Hz, mono)')
+print('Wrote audio-1007.wav', f'({N / SR:.1f}s, {SR} Hz, mono)')

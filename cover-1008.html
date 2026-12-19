@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="utf-8">
+  <title>BBS Story — Cover</title>
+  <style>
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("assets/JetBrainsMono-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --serif: "Source Han Serif CN", "Noto Serif SC", "Songti SC", serif;
+      --sans: "WenQuanYi Zen Hei", "Noto Sans SC", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "WenQuanYi Zen Hei Mono", monospace;
+
+      --paper: #070b14;
+      --paper-2: #0a1120;
+      --fill: #0d1526;
+      --fill-2: #121c30;
+      --ink: #e6eef9;
+      --ink-2: #a3b3ca;
+      --ink-3: #68788f;
+      --line: rgba(148, 180, 220, .16);
+      --line-strong: rgba(148, 180, 220, .32);
+      --accent: #22d3ee;
+      --accent-2: #7c5cff;
+      --accent-mid: rgba(34, 211, 238, .45);
+      --accent-soft: rgba(34, 211, 238, .09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        radial-gradient(1100px 760px at 84% 10%, rgba(34, 211, 238, .16), transparent 62%),
+        radial-gradient(1000px 700px at 6% 90%, rgba(124, 92, 255, .18), transparent 62%),
+        radial-gradient(900px 600px at 45% 45%, rgba(34, 211, 238, .05), transparent 65%),
+        #04070d;
+    }
+
+    /* subtle grid + vignette */
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 180, 220, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 180, 220, .045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 85% 80% at 55% 45%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 55% 45%, #000 35%, transparent 100%);
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 95% 92% at 50% 48%, transparent 58%, rgba(0, 0, 0, .55) 100%);
+      pointer-events: none;
+    }
+
+    .ghost-word {
+      position: absolute;
+      right: -30px;
+      top: 360px;
+      font: 600 360px/1 var(--serif);
+      letter-spacing: -.05em;
+      color: rgba(34, 211, 238, .035);
+      white-space: nowrap;
+      filter: blur(2px);
+      transform: skewX(-6deg);
+      pointer-events: none;
+    }
+
+    /* ===== left editorial block ===== */
+    .left {
+      position: absolute;
+      left: 112px;
+      top: 92px;
+      width: 900px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--accent-mid);
+      border-radius: 2px;
+      background: var(--accent-soft);
+      font: 13px var(--mono);
+      letter-spacing: .12em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(34, 211, 238, .9);
+    }
+
+    .topline .rule {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--line-strong), transparent);
+    }
+
+    .topline .no {
+      font: 14px var(--mono);
+      letter-spacing: .16em;
+      color: var(--ink-3);
+    }
+
+    .title-wrap {
+      position: relative;
+      margin-left: -8px;
+    }
+
+    .title {
+      position: relative;
+      margin: 0;
+      font: 600 150px/1.1 var(--serif);
+      letter-spacing: -.035em;
+      color: #eef8ff;
+      text-shadow:
+        -5px 0 rgba(34, 211, 238, .42),
+        5px 0 rgba(255, 60, 160, .32),
+        0 0 60px rgba(34, 211, 238, .12);
+    }
+
+    .title::before,
+    .title::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .title::before {
+      color: rgba(34, 211, 238, .55);
+      transform: translate(-7px, 3px);
+      clip-path: inset(0 0 58% 0);
+      text-shadow: none;
+    }
+
+    .title::after {
+      color: rgba(255, 60, 160, .42);
+      transform: translate(6px, -3px);
+      clip-path: inset(54% 0 0 0);
+      text-shadow: none;
+    }
+
+    .glitch-slice {
+      position: absolute;
+      left: -20px;
+      width: 840px;
+      height: 5px;
+      background: rgba(34, 211, 238, .34);
+      mix-blend-mode: screen;
+    }
+
+    .slice-1 {
+      top: 62px;
+    }
+
+    .slice-2 {
+      top: 124px;
+      width: 560px;
+      background: rgba(255, 60, 160, .22);
+    }
+
+    .slice-3 {
+      top: 30px;
+      left: 400px;
+      width: 340px;
+      height: 3px;
+      background: rgba(255, 60, 160, .24);
+    }
+
+    .subrow {
+      display: flex;
+      align-items: baseline;
+      gap: 22px;
+      margin-top: 30px;
+    }
+
+    .subtitle {
+      font: 500 56px/1.2 var(--serif);
+      color: var(--accent);
+      letter-spacing: .04em;
+    }
+
+    .subtitle-en {
+      font: 16px var(--mono);
+      letter-spacing: .22em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .tagline {
+      margin: 24px 0 0;
+      max-width: 760px;
+      font-size: 25px;
+      line-height: 1.85;
+      color: var(--ink-2);
+    }
+
+    .tagline strong {
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .quote {
+      position: relative;
+      margin-top: 48px;
+      max-width: 840px;
+      padding: 24px 30px 24px 34px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 2px;
+      background: linear-gradient(100deg, rgba(13, 21, 38, .9), rgba(13, 21, 38, .45));
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+    }
+
+    .quote::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(34, 211, 238, .1);
+      transform: translate(6px, 6px);
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .quote p {
+      margin: 0;
+      font: 500 34px/1.55 var(--serif);
+      color: var(--ink);
+      letter-spacing: .01em;
+    }
+
+    .quote .who {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      font: 13px var(--mono);
+      color: var(--ink-3);
+      letter-spacing: .05em;
+    }
+
+    .quote .who b {
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .bottom-meta {
+      position: absolute;
+      left: 112px;
+      bottom: 70px;
+      display: flex;
+      align-items: flex-end;
+      gap: 34px;
+    }
+
+    .clock {
+      font: 600 104px/0.9 var(--mono);
+      letter-spacing: .04em;
+      color: #eaf9ff;
+      text-shadow: -4px 0 rgba(34, 211, 238, .42), 4px 0 rgba(255, 60, 160, .28);
+    }
+
+    .clock-label {
+      padding-bottom: 10px;
+    }
+
+    .clock-label .small {
+      font: 12px var(--mono);
+      letter-spacing: .24em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .clock-label .desc {
+      margin-top: 8px;
+      font-size: 16px;
+      color: var(--ink-2);
+      letter-spacing: .04em;
+    }
+
+    .meta-rule {
+      width: 1px;
+      height: 68px;
+      background: var(--line-strong);
+      align-self: center;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 6px;
+      padding-bottom: 6px;
+      font: 13px/1.7 var(--mono);
+      letter-spacing: .06em;
+      color: var(--ink-3);
+    }
+
+    .meta-list b {
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    /* ===== right browser card ===== */
+    .right {
+      position: absolute;
+      left: 1080px;
+      top: 112px;
+      width: 770px;
+    }
+
+    .toast {
+      position: absolute;
+      top: -26px;
+      right: 6px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 17px;
+      border: 1px solid var(--accent-mid);
+      border-radius: 2px;
+      background: rgba(13, 21, 38, .96);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+      font: 13px var(--mono);
+      color: var(--ink-2);
+    }
+
+    .toast b {
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .browser-card {
+      position: relative;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow:
+        0 40px 100px rgba(0, 0, 0, .65),
+        0 0 0 1px rgba(34, 211, 238, .07),
+        0 0 90px rgba(34, 211, 238, .09);
+      transform: rotate(1.35deg);
+      transform-origin: 50% 50%;
+    }
+
+    .browser-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 4px);
+      mix-blend-mode: screen;
+    }
+
+    .card-chrome {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 54px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(#0d1526, #0a1120);
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dots i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(148, 180, 220, .2);
+      border: 1px solid rgba(148, 180, 220, .18);
+    }
+
+    .dots i:first-child {
+      background: rgba(124, 92, 255, .55);
+    }
+
+    .dots i:nth-child(2) {
+      background: rgba(34, 211, 238, .45);
+    }
+
+    .card-url {
+      flex: 1;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: rgba(3, 6, 12, .45);
+      font: 12px var(--mono);
+      color: var(--ink-2);
+    }
+
+    .card-url span {
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    .card-body {
+      padding: 22px 26px 28px;
+      background:
+        radial-gradient(600px 300px at 100% 0%, rgba(124, 92, 255, .12), transparent 65%),
+        radial-gradient(500px 300px at 0% 100%, rgba(34, 211, 238, .08), transparent 65%),
+        var(--paper);
+    }
+
+    .crumb {
+      font: 12px var(--mono);
+      letter-spacing: .05em;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font: 600 28px/1.42 var(--serif);
+      letter-spacing: -.01em;
+      color: #eef8ff;
+      text-shadow: -2px 0 rgba(34, 211, 238, .55), 2px 0 rgba(255, 60, 160, .38);
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 14px;
+      font: 12px var(--mono);
+      color: var(--ink-3);
+      margin-bottom: 18px;
+    }
+
+    .card-meta .tag {
+      color: var(--accent);
+    }
+
+    .garble {
+      padding: 13px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 2px;
+      background: rgba(10, 17, 32, .6);
+      font: 17px/1.7 var(--serif);
+      color: var(--ink-2);
+      letter-spacing: .02em;
+      margin-bottom: 18px;
+    }
+
+    .mini-reply {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      border: 1px solid var(--line);
+      background: var(--fill);
+      border-radius: 2px;
+    }
+
+    .mini-reply+.mini-reply {
+      margin-top: 10px;
+    }
+
+    .mini-author {
+      padding: 14px 15px;
+      border-right: 1px solid var(--line);
+      background: var(--fill-2);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+
+    .mini-author .avatar {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      margin-bottom: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      background: var(--paper-2);
+      font: 12px var(--mono);
+      color: var(--accent);
+    }
+
+    .mini-author strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-author .role {
+      display: block;
+      font: 10px var(--mono);
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    .mini-text {
+      padding: 15px 16px;
+      font: 19px/1.6 var(--serif);
+      color: var(--ink-2);
+    }
+
+    .mini-reply.lord {
+      border-color: var(--accent-mid);
+      box-shadow: 0 0 34px rgba(34, 211, 238, .1);
+    }
+
+    .mini-reply.lord .mini-author {
+      background: rgba(34, 211, 238, .06);
+    }
+
+    .mini-reply.lord .mini-text {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .mini-reply.admin {
+      border-color: rgba(255, 77, 109, .55);
+      box-shadow: 0 0 34px rgba(255, 77, 109, .09);
+    }
+
+    .mini-reply.admin .mini-author {
+      background: linear-gradient(180deg, rgba(255, 77, 109, .12), rgba(34, 211, 238, .04));
+    }
+
+    .mini-reply.admin .mini-author .avatar {
+      color: #ffe7ec;
+      border-color: rgba(255, 77, 109, .55);
+      background: rgba(255, 77, 109, .14);
+    }
+
+    .mini-reply.admin .mini-text {
+      font: 14px/1.65 var(--mono);
+      color: #ffe7ec;
+    }
+
+    .mini-sign {
+      padding: 0 16px 13px;
+      font: 11px var(--mono);
+      color: var(--ink-3);
+    }
+
+    .glitch-bars {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .glitch-bars i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(34, 211, 238, .35);
+      mix-blend-mode: screen;
+    }
+
+    .glitch-bars i:nth-child(1) {
+      top: 196px;
+    }
+
+    .glitch-bars i:nth-child(2) {
+      top: 322px;
+      height: 2px;
+      background: rgba(255, 60, 160, .3);
+    }
+
+    .glitch-bars i:nth-child(3) {
+      top: 522px;
+      height: 7px;
+      background: rgba(34, 211, 238, .18);
+    }
+
+    .glitch-bars i:nth-child(4) {
+      top: 690px;
+      height: 2px;
+      background: rgba(255, 60, 160, .25);
+    }
+
+    .cursor {
+      position: absolute;
+      left: 495px;
+      top: 548px;
+      z-index: 8;
+      width: 28px;
+      height: 36px;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .6));
+      transform: rotate(1.35deg);
+    }
+
+    .clock-ghost {
+      position: absolute;
+      right: -6px;
+      bottom: 22px;
+      z-index: -1;
+      font: 600 150px/1 var(--mono);
+      letter-spacing: .04em;
+      color: rgba(34, 211, 238, .10);
+      transform: rotate(1.35deg);
+    }
+
+    /* bottom fade / film strip accent */
+    .bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 8px;
+      background: linear-gradient(90deg, var(--accent) 0%, rgba(34, 211, 238, .25) 38%, rgba(124, 92, 255, .5) 100%);
+      opacity: .75;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grid"></div>
+  <div class="ghost-word" aria-hidden="true">高价回收</div>
+
+  <div class="left">
+    <div class="topline">
+      <span class="badge">BBS Demo · 午夜怪谈</span>
+      <span class="rule"></span>
+      <span class="no">THREAD #1008</span>
+    </div>
+
+    <div class="title-wrap">
+      <h1 class="title" data-text="高价回收">高价回收</h1>
+      <span class="glitch-slice slice-1"></span>
+      <span class="glitch-slice slice-2"></span>
+      <span class="glitch-slice slice-3"></span>
+    </div>
+
+    <div class="subrow">
+      <span class="subtitle">我姓高名价</span>
+      <span class="subtitle-en">a midnight bbs story</span>
+    </div>
+
+    <p class="tagline">
+      凌晨 <strong>00:15</strong>，深夜论坛里一条高价回收帖，<br>
+      把一位较真会员骗到只剩 <strong>5 元</strong>。
+    </p>
+
+    <div class="quote">
+      <p>“我姓高名价”</p>
+      <div class="who"><b>楼主</b><span>·</span><span>192.0.2.*</span><span>·</span><span>2026/12/18 00:14</span></div>
+    </div>
+  </div>
+
+  <div class="bottom-meta">
+    <div class="clock">00:15</div>
+    <div class="clock-label">
+      <div class="small">MIDNIGHT SESSION</div>
+      <div class="desc">深夜论坛 · 虚构演示</div>
+    </div>
+    <div class="meta-rule"></div>
+    <div class="meta-list">
+      <span><b>BBS / #1008</b> · 综合讨论</span>
+      <span>一个关于高价回收骗局的午夜故事</span>
+      <span>代码渲染短片 · 40s</span>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="toast"><b>封禁执行</b>· Admin Bot 介入</div>
+
+    <div class="browser-card">
+      <div class="card-chrome">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="card-url"><span>⌂</span>veryrrd.googology.top/bbs/1008.html</div>
+      </div>
+
+      <div class="card-body">
+        <div class="crumb">深夜论坛 / 综合讨论 / #1008</div>
+        <h2 class="card-title">高价回收:彩电、电脑、空调、冰箱、热水机、旧电动车</h2>
+        <div class="card-meta">
+          <span class="tag">综合</span>
+          <span>#1008</span>
+          <span>2026-12-18</span>
+          <span>507 回复</span>
+        </div>
+
+        <div class="garble">高价回收，～ <span style="color: var(--accent);">[楼主 · 192.0.2.*]</span> &nbsp; 先把冰箱运动到江北省五森市XXX……</div>
+
+        <div class="mini-reply">
+          <div class="mini-author">
+            <span class="avatar">3</span>
+            <strong>3</strong>
+            <span class="role">较真会员</span>
+          </div>
+          <div>
+            <div class="mini-text">怎么才打5元啊，合着我这冰箱是棍木，你谁啊，我线下去找你。</div>
+            <div class="mini-sign">2026/12/18 00:13 · 楼层 6</div>
+          </div>
+        </div>
+
+        <div class="mini-reply lord">
+          <div class="mini-author">
+            <span class="avatar">19</span>
+            <strong>192.0.2.*</strong>
+            <span class="role">楼主</span>
+          </div>
+          <div>
+            <div class="mini-text">我姓高名价</div>
+            <div class="mini-sign">2026/12/18 00:14 · 楼层 7</div>
+          </div>
+        </div>
+
+        <div class="mini-reply admin">
+          <div class="mini-author">
+            <span class="avatar">AB</span>
+            <strong>Admin Bot</strong>
+            <span class="role">管理员</span>
+          </div>
+          <div>
+            <div class="mini-text">User 3 has been banned because of spamming. Expires at 2026/12/21</div>
+            <div class="mini-sign">2026/12/18 00:15 · 系统处罚</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glitch-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="clock-ghost" aria-hidden="true">00:15</div>
+
+    <svg class="cursor" viewBox="0 0 24 30" aria-hidden="true">
+      <path d="M2 1 L2 24 L7 19 L11 28 L14 26.5 L10 18 L17 18 Z" fill="#f3fbff" stroke="#06101c" stroke-width="1.6"
+        stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <div class="vignette"></div>
+  <div class="bottom-bar"></div>
+</body>
+
+</html>

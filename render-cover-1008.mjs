@@ -3,8 +3,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const COVER_URL = pathToFileURL(path.join(__dirname, 'cover.html')).href;
-const OUT_FILE = path.join(__dirname, 'cover.png');
+const COVER_URL = pathToFileURL(path.join(__dirname, 'cover-1008.html')).href;
+const OUT_FILE = path.join(__dirname, 'cover-1008.png');
 const EXECUTABLE = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
 
 const browser = await chromium.launch({

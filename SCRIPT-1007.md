@@ -77,7 +77,7 @@
 
 ## 实现要点
 
-1. `film.html`：`#desktop`、`#cursor`、`#clickRipple` 包进 `#world`；字幕 `#subtitle` 与黑场 `#blackout` 在 `#world` 外保持固定。
-2. `film.js`：`renderWorldZoom(t)` 每帧先重置 `#world` 的 transform 再测量文字位置，按「缩放中心固定」公式 `translate(fx*(1-s), fy*(1-s)) scale(s)` 设置整体变换；所有缩放推拉与中心平移均用 `easeInOutSine` 缓动。
-3. `audio.py`：46 s 时间轴；缩放推近/拉回音、时钟翻牌 23.8、提示音 25.05、切场 31.6、淡出 43.6 与 `film.js` 对齐。
-4. 本轮仅修改源码，未重新渲染；确认后运行 `bash render.sh`。
+1. `film-1007.html`：`#desktop`、`#cursor`、`#clickRipple` 包进 `#world`；字幕 `#subtitle` 与黑场 `#blackout` 在 `#world` 外保持固定。
+2. `film-1007.js`：`renderWorldZoom(t)` 每帧先重置 `#world` 的 transform 再测量文字位置，按「缩放中心固定」公式 `translate(fx*(1-s), fy*(1-s)) scale(s)` 设置整体变换；所有缩放推拉与中心平移均用 `easeInOutSine` 缓动。
+3. `audio-1007.py`：46 s 时间轴；缩放推近/拉回音、时钟翻牌 23.8、提示音 25.05、切场 31.6、淡出 43.6 与 `film-1007.js` 对齐。
+4. 本轮仅修改源码，未重新渲染；确认后运行 `bash render-1007.sh`。

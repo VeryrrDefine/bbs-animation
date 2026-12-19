@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FILM_URL = pathToFileURL(path.join(__dirname, 'film.html')).href;
+const FILM_URL = pathToFileURL(path.join(__dirname, 'film-1007.html')).href;
 const FPS = 30;
 const DURATION = 46;
 const TOTAL_FRAMES = FPS * DURATION;
@@ -45,9 +45,9 @@ function ensureDir(dir) {
 }
 
 function encodeVideo() {
-  const framesDir = path.join(__dirname, 'frames');
-  const outFile = path.join(__dirname, 'bbs-story.mp4');
-  const audioFile = path.join(__dirname, 'audio.wav');
+  const framesDir = path.join(__dirname, 'frames-1007');
+  const outFile = path.join(__dirname, 'bbs-story-1007.mp4');
+  const audioFile = path.join(__dirname, 'audio-1007.wav');
   const ffArgs = [
     '-y',
     '-framerate', String(FPS),
@@ -114,7 +114,7 @@ async function preview() {
     .split(',')
     .map((x) => parseFloat(x.trim()))
     .filter((x) => Number.isFinite(x));
-  const outDir = path.join(__dirname, 'preview');
+  const outDir = path.join(__dirname, 'preview-1007');
   ensureDir(outDir);
   const { browser, page } = await openFilm();
   try {
@@ -129,7 +129,7 @@ async function preview() {
 }
 
 async function renderAllFrames() {
-  const framesDir = path.join(__dirname, 'frames');
+  const framesDir = path.join(__dirname, 'frames-1007');
   fs.rmSync(framesDir, { recursive: true, force: true });
   ensureDir(framesDir);
 
