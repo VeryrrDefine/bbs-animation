@@ -1,5 +1,7 @@
 # BBS Story — Code-Rendered Short Films
 
+[中文文档](README.zh-CN.md)
+
 Two deterministic, code-rendered short films about late-night threads on the
 fake BBS (`veryrrd.googology.top`), plus their cover art and synthesized
 soundtracks.
