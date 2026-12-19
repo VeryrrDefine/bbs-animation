@@ -4,12 +4,18 @@
   "description": "Code-rendered short films for the late-night BBS threads #1007 and #1008.",
   "private": true,
   "scripts": {
-    "cover": "node render-cover-1007.mjs",
-    "preview": "node render-1007.mjs --preview",
-    "audio": "python3 audio-1007.py",
-    "frames": "node render-1007.mjs --frames",
-    "encode": "node render-1007.mjs --encode",
-    "all": "node render-1007.mjs --all"
+    "audio:1007": "python3 src/1007/audio.py",
+    "audio:1008": "python3 src/1008/audio.py",
+    "preview:1007": "node src/common/render.mjs 1007 --preview",
+    "preview:1008": "node src/common/render.mjs 1008 --preview",
+    "frames:1007": "node src/common/render.mjs 1007 --frames",
+    "frames:1008": "node src/common/render.mjs 1008 --frames",
+    "encode:1007": "node src/common/render.mjs 1007 --encode",
+    "encode:1008": "node src/common/render.mjs 1008 --encode",
+    "cover:1007": "node src/common/render-cover.mjs 1007",
+    "cover:1008": "node src/common/render-cover.mjs 1008",
+    "build:1007": "bash src/1007/render.sh",
+    "build:1008": "bash src/1008/render.sh"
   },
   "dependencies": {
     "playwright-core": "^1.66.1"

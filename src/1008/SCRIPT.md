@@ -41,7 +41,7 @@
 | 35.0–38.0 | 35.0s 刷新回 BBS 列表（闪白）；#1008 仍在列表，回复数由 `4` 跳成异常的 `507`（红色发光） | 相机回到 `1.04 → 1.00`；光标回到右下待机 | 刷新点击、whoosh、轻 blip、低频尾音 pad |
 | 38.0–40.0 | 画面淡出到黑场 | `#blackout` 38.0–39.6 全黑 | 余音渐隐，结尾静默 |
 
-## 相机关键帧（`film-1008.js`）
+## 相机关键帧（`film.js`）
 
 | 时间 | 目标 | 缩放 | 说明 |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@
 | 31.30–34.25 | `floor9Ban → mainPost` | `1.15 → 1.08` | 封禁停留后上滚 |
 | 34.95–35.95 | `mainPost → post1008` | `1.05 → 1.00` | 刷新回列表 |
 
-## 音频时间轴（`audio-1008.py`）
+## 音频时间轴（`audio.py`）
 
 - 0.0–40.0 环境 55/82.5Hz 底噪与风扇，刷屏段压低，结尾随淡出消失
 - 1.0 悬停气流；2.0 悬停 blip；3.0 鼠标点击 + whoosh
@@ -71,7 +71,7 @@
 
 ## 实现要点
 
-1. `film-1008.html`：`#camera` 内包含 `#indexScene` 与 `#threadScene`（含 OP、2–9 楼），`#threadHud` 位于相机外固定。第 8 楼仅一个 `.spam-box`，内含 `.spam-stream` 与折叠条 `#spamFold`（`展开x个楼`）；封禁楼为 Admin Bot 卡片 + `.ban-bar`。
-2. `film-1008.js`：`renderAt(t)` 每帧重置相机变换、更新场景透明度/楼层 reveal/计数、滚动 `#threadScroller`、计算目标中心并应用相机缩放平移；所有平滑使用 `easeInOutSine` 或 `easeOut`，随机抖动使用确定性 `rand(seed)`。
-3. `audio-1008.py`：40s 单声道 48kHz 合成，峰值归一化到 0.82 以下；所有事件时间与 `film-1008.js` 常量对齐。
-4. `render-1008.mjs` / `render-1008.sh`：1200 帧、多 Chromium worker 并行截图、ffmpeg 编码；`cover-1008.html` 通过 `render-cover-1008.mjs` 输出封面。
+1. `film.html`：`#camera` 内包含 `#indexScene` 与 `#threadScene`（含 OP、2–9 楼），`#threadHud` 位于相机外固定。第 8 楼仅一个 `.spam-box`，内含 `.spam-stream` 与折叠条 `#spamFold`（`展开x个楼`）；封禁楼为 Admin Bot 卡片 + `.ban-bar`。
+2. `film.js`：`renderAt(t)` 每帧重置相机变换、更新场景透明度/楼层 reveal/计数、滚动 `#threadScroller`、计算目标中心并应用相机缩放平移；所有平滑使用 `easeInOutSine` 或 `easeOut`，随机抖动使用确定性 `rand(seed)`。
+3. `audio.py`：40s 单声道 48kHz 合成，峰值归一化到 0.82 以下；所有事件时间与 `film.js` 常量对齐。
+4. `src/common/render.mjs` / `src/1008/render.sh`：1200 帧、多 Chromium worker 并行截图、ffmpeg 编码；`cover.html` 通过 `src/common/render-cover.mjs 1008` 输出封面。

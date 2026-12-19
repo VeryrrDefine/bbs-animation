@@ -1,4 +1,4 @@
-# BBS Story — Code-Rendered Short Film
+# BBS Story — #1007 《我在雾里》 (Code-Rendered Short Film)
 
 VeryrrDefine留言：wc这着实吓到我了，瘫坐眩晕
 
@@ -10,25 +10,29 @@ burned-in subtitles that stay fixed while the screen scales.
 
 ## Final output
 
-- `bbs-story-1007.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 46 s
-- `cover-1007.png` — 1920×1080 cover art (`cover-1007.html`, re-render with `npm run cover`)
-- `SCRIPT-1007.md` — full 46 s script with full-screen zoom and subtitle cues
+- `src/1007/bbs-story.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 46 s
+- `src/1007/cover.png` — 1920×1080 cover art (`src/1007/cover.html`, re-render with `node src/common/render-cover.mjs 1007`)
+- `src/1007/SCRIPT.md` — full 46 s script with full-screen zoom and subtitle cues
+
+Sources are split by directory: #1007 lives in `src/1007/`, #1008 in
+`src/1008/`, and shared rendering code/assets live in `src/common/`.
 
 ## Source files
 
 | File         | Purpose                                                                 |
 | ------------ | ----------------------------------------------------------------------- |
-| `film-1007.html`  | All scenes, full-screen zoom wrapper, subtitles and styling       |
-| `cover-1007.html` | Cover art layout/styling (rendered to `cover-1007.png`)           |
-| `render-cover-1007.mjs` | Renders `cover-1007.html` to `cover-1007.png` with Playwright |
-| `film-1007.js`    | Deterministic timeline / full-screen zoom / subtitles: `renderAt(s)` |
-| `audio-1007.py`   | Synthesizes all SFX into `audio-1007.wav` (no external audio assets) |
-| `audio-1007.wav`  | Generated soundtrack (ambient, clicks, typing, ping, glitch, mag blips) |
-| `render-1007.mjs` | Playwright frame capture + ffmpeg encoding                        |
-| `render-1007.sh`  | One-shot rebuild script                                           |
-| `SCRIPT-1007.md`  | 46 s script: shot list, full-screen zoom cues, subtitles           |
-| `assets/`         | Site CSS + JetBrains Mono font copied from the homepage project   |
-| `preview-1007/`   | Sample stills at key timestamps                                   |
+| `film.html`  | All scenes, full-screen zoom wrapper, subtitles and styling            |
+| `film.js`    | Deterministic timeline / full-screen zoom / subtitles: `renderAt(s)`   |
+| `audio.py`   | Synthesizes all SFX into `audio.wav` (no external audio assets)         |
+| `audio.wav`  | Generated soundtrack (ambient, clicks, typing, ping, glitch, mag blips) |
+| `cover.html` | Cover art layout/styling (rendered to `cover.png`)                      |
+| `render.sh`  | One-shot rebuild entrypoint (delegates to `src/common/build.sh 1007`)   |
+| `SCRIPT.md`  | 46 s script: shot list, full-screen zoom cues, subtitles                |
+| `preview/`   | Sample stills at key timestamps                                         |
+| `../common/assets/` | Shared site CSS + JetBrains Mono font copied from the homepage project |
+| `../common/render.mjs` | Shared Playwright frame capture + ffmpeg encoding                 |
+| `../common/render-cover.mjs` | Shared Playwright cover renderer                            |
+| `../common/build.sh` | Shared full-rebuild driver                                        |
 
 ## Requirements
 
@@ -39,21 +43,26 @@ burned-in subtitles that stay fixed while the screen scales.
 
 ## Re-render
 
+From the repository root:
+
 ```bash
 npm install
-bash render-1007.sh        # full rebuild: audio + 1380 frames + mp4 + cover
+bash src/1007/render.sh        # full rebuild: audio + 1380 frames + mp4 + cover
 ```
 
 Or step by step:
 
 ```bash
-python3 audio-1007.py           # regenerate audio-1007.wav
-node render-1007.mjs --preview  # key stills into preview-1007/
-node render-1007.mjs --frames               # render 1380 frames (auto workers)
-node render-1007.mjs --frames --workers=6   # override parallelism (4–6 works well on 8 cores)
-node render-1007.mjs --encode               # encode bbs-story-1007.mp4 from frames-1007/ + audio-1007.wav
-node render-cover-1007.mjs                  # render cover-1007.png
+python3 src/1007/audio.py                  # regenerate src/1007/audio.wav
+node src/common/render.mjs 1007 --preview  # key stills into src/1007/preview/
+node src/common/render.mjs 1007 --frames   # render 1380 frames (auto workers)
+node src/common/render.mjs 1007 --frames --workers=6  # override parallelism (4–6 works well on 8 cores)
+node src/common/render.mjs 1007 --encode   # encode src/1007/bbs-story.mp4 from src/1007/frames/ + audio.wav
+node src/common/render-cover.mjs 1007      # render src/1007/cover.png
 ```
+
+Equivalent npm scripts: `npm run audio:1007`, `preview:1007`, `frames:1007`,
+`encode:1007`, `cover:1007`, `build:1007`.
 
 Frame rendering runs multiple headless Chromium instances in parallel and
 pulls frames from a shared queue (good load balancing). The default is 4
@@ -81,4 +90,4 @@ multi-threads its own encode.
 - `41.2–43.6` fade to black; `43.6–46.0` black tail
 
 The clock is fixed to the film (no real time), and post data is embedded in
-`film-1007.html` so renders are deterministic. Audio event times match `film-1007.js`.
+`film.html` so renders are deterministic. Audio event times match `film.js`.

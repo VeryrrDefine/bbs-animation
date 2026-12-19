@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Synthesize all sound effects for the BBS short film (no external assets)."""
+"""Synthesize all sound effects for the BBS #1007 short film (no external assets)."""
 import math
+import os
 import random
-import struct
-import wave
+import sys
 from array import array
 
-SR = 48000
+COMMON_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'common')
+sys.path.insert(0, COMMON_DIR)
+from audio_dsp import SR, clamp, smooth, mouse_click, key_click, ping_note, whoosh, write_wav
+
 DURATION = 46.0
 N = int(SR * DURATION)
 
-# Timeline constants (keep in sync with film-1007.js)
+# Timeline constants (keep in sync with film.js)
 TYPE_START = 15.15
 TYPE_INTERVALS = [0.3, 0.24, 0.22, 0.26, 0.2, 0.24, 0.22, 0.42, 0.24, 0.2, 0.26, 0.26, 0.24]
 TYPE_COUNT = 13
@@ -27,17 +30,6 @@ MAG_CLOSE_TIMES = [6.35, 8.7, 22.0, 24.2, 37.05]
 
 mix = array('f', [0.0]) * N
 rng = random.Random(20261218)
-
-
-def clamp(v, lo, hi):
-    return max(lo, min(hi, v))
-
-
-def smooth(t, a, b):
-    if a == b:
-        return 1.0 if t >= b else 0.0
-    u = clamp((t - a) / (b - a), 0.0, 1.0)
-    return u * u * (3 - 2 * u)
 
 
 def add_at(start, samples, gain=1.0):
@@ -65,21 +57,6 @@ for i in range(N):
 
 
 # ---------- Mouse clicks ----------
-def mouse_click(seed=1):
-    dur = 0.075
-    n = int(dur * SR)
-    out = []
-    r = random.Random(seed)
-    for i in range(n):
-        t = i / SR
-        attack = min(1.0, t / 0.002)
-        body = (r.uniform(-1, 1) * math.exp(-t * 95.0) * 0.30 +
-                math.sin(2 * math.pi * 780 * t) * math.exp(-t * 130.0) * 0.16 +
-                math.sin(2 * math.pi * 1560 * t) * math.exp(-t * 170.0) * 0.07)
-        out.append(attack * body)
-    return out
-
-
 for idx, click_t in enumerate(CLICK_TIMES):
     add_at(click_t, mouse_click(40 + idx), 1.0)
 
@@ -89,21 +66,6 @@ for idx, click_t in enumerate(CLICK_TIMES[1:], 1):
 
 
 # ---------- Keyboard typing ----------
-def key_click(seed):
-    r = random.Random(seed)
-    dur = 0.032
-    n = int(dur * SR)
-    f = r.uniform(420, 760)
-    out = []
-    for i in range(n):
-        t = i / SR
-        attack = min(1.0, t / 0.0015)
-        body = (r.uniform(-1, 1) * math.exp(-t * 150.0) * 0.32 +
-                math.sin(2 * math.pi * f * t) * math.exp(-t * 170.0) * 0.12)
-        out.append(attack * body)
-    return out
-
-
 acc = TYPE_START
 for i in range(TYPE_COUNT):
     add_at(acc, key_click(1000 + i), 0.9)
@@ -131,18 +93,6 @@ add_at(CLOCK_FLIP_TIME + 0.055, clock_tick(32), 0.28)
 
 
 # ---------- Notification ping (new reply from OP) ----------
-def ping_note(freq, dur, decay=5.0, amp=0.22, harmonic=0.18):
-    n = int(dur * SR)
-    out = []
-    for i in range(n):
-        t = i / SR
-        attack = min(1.0, t / 0.006)
-        v = (math.sin(2 * math.pi * freq * t) +
-             harmonic * math.sin(2 * math.pi * freq * 2.0 * t)) * math.exp(-t * decay)
-        out.append(attack * v * amp)
-    return out
-
-
 add_at(NOTIFY_TIME, ping_note(880.0, 0.7, decay=6.5, amp=0.20), 1.0)
 add_at(NOTIFY_TIME + 0.13, ping_note(1318.5, 0.85, decay=5.0, amp=0.18), 1.0)
 
@@ -199,20 +149,6 @@ add_at(CUT_TIME, mouse_click(99), 0.5)
 
 
 # ---------- Light page transition sweep ----------
-def whoosh(dur, seed, amp=0.06):
-    r = random.Random(seed)
-    n = int(dur * SR)
-    out = []
-    lp = 0.0
-    for i in range(n):
-        t = i / SR
-        u = t / dur
-        env = math.sin(math.pi * u) ** 2
-        lp += 0.05 * (r.uniform(-1, 1) - lp)
-        out.append(lp * env * amp)
-    return out
-
-
 add_at(6.75, whoosh(0.7, 500, 0.08))
 add_at(19.9, whoosh(0.4, 503, 0.045))
 add_at(25.95, whoosh(0.9, 504, 0.045))
@@ -245,19 +181,5 @@ for idx, close_t in enumerate(MAG_CLOSE_TIMES):
 
 
 # ---------- Normalize & write WAV ----------
-peak = max(abs(v) for v in mix)
-gain = 0.82 / peak if peak > 0.82 else 1.0
-print(f'peak={peak:.3f}, gain={gain:.3f}')
-
-frames = bytearray()
-for v in mix:
-    x = clamp(v * gain, -1.0, 1.0)
-    frames += struct.pack('<h', int(round(x * 32767)))
-
-with wave.open('audio-1007.wav', 'wb') as w:
-    w.setnchannels(1)
-    w.setsampwidth(2)
-    w.setframerate(SR)
-    w.writeframes(bytes(frames))
-
-print('Wrote audio-1007.wav', f'({N / SR:.1f}s, {SR} Hz, mono)')
+WAV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audio.wav')
+write_wav(WAV_PATH, mix)

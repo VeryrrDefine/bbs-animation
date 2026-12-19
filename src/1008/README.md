@@ -1,4 +1,4 @@
-# BBS Story — Code-Rendered Short Film
+# BBS Story — #1008 《高价回收》 (Code-Rendered Short Film)
 
 A 40-second, 1920×1080, 30 fps short film about a midnight scam thread on a
 fake BBS: a lurker opens thread #1008, watches a “高价回收” post lure user `3`
@@ -8,34 +8,33 @@ the account: `User 3 has been banned because of spamming. Expires at 2026/12/21`
 
 The film stays in the lurker's viewpoint: the cursor only hovers, clicks,
 scrolls and refreshes (no replies are typed). All motion is driven by the
-deterministic timeline in `film-1008.js`; audio is fully synthesized in `audio-1008.py`.
+deterministic timeline in `film.js`; audio is fully synthesized in `audio.py`.
 
 ## Final output
 
-- `bbs-story-1008.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 40 s (1200 frames)
-- `cover-1008.png` — 1920×1080 cover art (`cover-1008.html`, re-render with `node render-cover-1008.mjs`)
-- `SCRIPT-1008.md` — full 40 s script, zoom cues and audio cues
+- `src/1008/bbs-story.mp4` — H.264 + AAC, 1920×1080 @ 30 fps, 40 s (1200 frames)
+- `src/1008/cover.png` — 1920×1080 cover art (`src/1008/cover.html`, re-render with `node src/common/render-cover.mjs 1008`)
+- `src/1008/SCRIPT.md` — full 40 s script, zoom cues and audio cues
 
-#1007 sources use the `-1007` suffix (`film-1007.html`, `film-1007.js`,
-`audio-1007.py`, ...); #1008 sources use the `-1008` suffix.
-Earlier #1007 outputs are kept alongside as `bbs-story-1007.mp4` and
-`cover-1007.png`.
+Sources are split by directory: #1007 lives in `src/1007/`, #1008 in
+`src/1008/`, and shared rendering code/assets live in `src/common/`.
 
 ## Source files
 
 | File              | Purpose                                                               |
 | ----------------- | --------------------------------------------------------------------- |
-| `film-1008.html`  | Index scene, thread #1008 scene, floors 2–9, HUD, overlays and cursor |
-| `film-1008.js`    | Deterministic 40 s timeline, live floor reveals, counters, camera     |
-| `audio-1008.py`   | Synthesizes all SFX into `audio-1008.wav` (no external audio assets)  |
-| `audio-1008.wav`  | Generated soundtrack (ambient, wheel, beats, ding, spam, alarm)       |
-| `cover-1008.html` | Cover art layout/styling (rendered to `cover-1008.png`)               |
-| `render-cover-1008.mjs` | Renders `cover-1008.html` to `cover-1008.png` with Playwright    |
-| `render-1008.mjs` | Playwright frame capture + ffmpeg encoding                            |
-| `render-1008.sh`  | One-shot rebuild script                                               |
-| `SCRIPT-1008.md`  | 40 s script: shot list, camera/zoom cues, audio cues                  |
-| `assets/`         | Site CSS + JetBrains Mono font copied from the homepage project       |
-| `preview-1008/`   | Sample stills at key timestamps                                       |
+| `film.html`       | Index scene, thread #1008 scene, floors 2–9, HUD, overlays and cursor |
+| `film.js`         | Deterministic 40 s timeline, live floor reveals, counters, camera     |
+| `audio.py`        | Synthesizes all SFX into `audio.wav` (no external audio assets)       |
+| `audio.wav`       | Generated soundtrack (ambient, wheel, beats, ding, spam, alarm)       |
+| `cover.html`      | Cover art layout/styling (rendered to `cover.png`)                    |
+| `render.sh`       | One-shot rebuild entrypoint (delegates to `src/common/build.sh 1008`) |
+| `SCRIPT.md`       | 40 s script: shot list, camera/zoom cues, audio cues                  |
+| `preview/`        | Sample stills at key timestamps                                       |
+| `../common/assets/` | Shared site CSS + JetBrains Mono font copied from the homepage project |
+| `../common/render.mjs` | Shared Playwright frame capture + ffmpeg encoding                 |
+| `../common/render-cover.mjs` | Shared Playwright cover renderer                            |
+| `../common/build.sh` | Shared full-rebuild driver                                        |
 
 ## Requirements
 
@@ -46,21 +45,26 @@ Earlier #1007 outputs are kept alongside as `bbs-story-1007.mp4` and
 
 ## Re-render
 
+From the repository root:
+
 ```bash
 npm install
-bash render-1008.sh        # full rebuild: audio + 1200 frames + mp4 + cover
+bash src/1008/render.sh        # full rebuild: audio + 1200 frames + mp4 + cover
 ```
 
 Or step by step:
 
 ```bash
-python3 audio-1008.py           # regenerate audio-1008.wav
-node render-1008.mjs --preview  # key stills into preview-1008/
-node render-1008.mjs --frames               # render 1200 frames (auto workers)
-node render-1008.mjs --frames --workers=6   # override parallelism (4–6 works well on 8 cores)
-node render-1008.mjs --encode               # encode bbs-story-1008.mp4 from frames-1008/ + audio-1008.wav
-node render-cover-1008.mjs                  # render cover-1008.png
+python3 src/1008/audio.py                  # regenerate src/1008/audio.wav
+node src/common/render.mjs 1008 --preview  # key stills into src/1008/preview/
+node src/common/render.mjs 1008 --frames   # render 1200 frames (auto workers)
+node src/common/render.mjs 1008 --frames --workers=6  # override parallelism (4–6 works well on 8 cores)
+node src/common/render.mjs 1008 --encode   # encode src/1008/bbs-story.mp4 from src/1008/frames/ + audio.wav
+node src/common/render-cover.mjs 1008      # render src/1008/cover.png
 ```
+
+Equivalent npm scripts: `npm run audio:1008`, `preview:1008`, `frames:1008`,
+`encode:1008`, `cover:1008`, `build:1008`.
 
 Frame rendering runs multiple headless Chromium instances in parallel and
 pulls frames from a shared queue. The default is 4 workers on an 8-core
@@ -93,6 +97,6 @@ roughly 300 MB of free RAM per worker. ffmpeg/x264 multi-threads the encode.
 - `38.0–40.0` fade to black with reverb tail
 
 The clock is fixed to the film (no real time), and all thread data is embedded
-in `film-1008.html` so renders are deterministic. Audio event times match `film-1008.js`.
+in `film.html` so renders are deterministic. Audio event times match `film.js`.
 The camera (`#camera`) scales/pans inside the clipped viewport, independent of
 `#threadScroller` scroll; the HUD stays fixed outside the camera.

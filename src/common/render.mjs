@@ -3,14 +3,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { chromium } from 'playwright-core';
+import { launchBrowser, newViewportPage } from './browser.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FILM_URL = pathToFileURL(path.join(__dirname, 'film-1007.html')).href;
-const FPS = 30;
-const DURATION = 46;
-const TOTAL_FRAMES = FPS * DURATION;
-const EXECUTABLE = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
+const SRC_DIR = path.resolve(__dirname, '..');
 
 const args = process.argv.slice(2);
 const hasFlag = (name) => args.includes(name);
@@ -18,6 +14,42 @@ const getOption = (name, fallback) => {
   const prefix = `${name}=`;
   const hit = args.find((a) => a.startsWith(prefix));
   return hit ? hit.slice(prefix.length) : fallback;
+};
+
+const filmId = getOption('--film', '') || args.find((a) => !a.startsWith('-')) || '';
+if (!filmId) {
+  console.error(
+    'Usage: node src/common/render.mjs <film-id> ' +
+    '[--preview|--frames|--encode|--all] [--workers=N] [--times=a,b]'
+  );
+  process.exit(1);
+}
+
+const filmDir = path.join(SRC_DIR, filmId);
+const filmHtml = path.join(filmDir, 'film.html');
+const filmJs = path.join(filmDir, 'film.js');
+if (!fs.existsSync(filmHtml) || !fs.existsSync(filmJs)) {
+  console.error(`Film sources not found for "${filmId}" in ${filmDir}`);
+  process.exit(1);
+}
+
+// Read timeline constants from the film's own JS so shared tooling never
+// drifts from the animation it renders.
+const filmSource = fs.readFileSync(filmJs, 'utf8');
+const fpsMatch = filmSource.match(/var\s+FPS\s*=\s*(\d+(?:\.\d+)?)\s*;/);
+const durationMatch = filmSource.match(/var\s+DURATION\s*=\s*(\d+(?:\.\d+)?)\s*;/);
+if (!fpsMatch || !durationMatch) {
+  console.error(`Could not read FPS/DURATION from ${filmJs}`);
+  process.exit(1);
+}
+const FPS = Number(fpsMatch[1]);
+const DURATION = Number(durationMatch[1]);
+const TOTAL_FRAMES = Math.round(FPS * DURATION);
+const FILM_URL = pathToFileURL(filmHtml).href;
+
+const DEFAULT_PREVIEW_TIMES = {
+  '1007': '0.9,4.6,5.8,7.2,7.7,8.5,9.0,10.5,13.5,15.4,17.8,19.9,20.4,21.5,22.3,22.6,22.9,23.2,23.4,23.75,23.95,24.3,24.8,25.1,25.6,25.95,26.3,26.7,29.8,30.8,31.3,31.5,31.65,32.2,33.6,34.5,36.0,37.4,38.5,41.8,45.0',
+  '1008': '0.5,1.5,2.4,3.05,3.6,5.2,6.9,8.2,9.6,10.9,12.3,13.9,14.6,16.2,17.2,18.9,20.5,21.6,22.4,23.6,25.8,28.9,29.4,30.4,31.8,33.4,34.8,35.1,36.5,38.6,39.5'
 };
 
 const mode = hasFlag('--all')
@@ -45,9 +77,9 @@ function ensureDir(dir) {
 }
 
 function encodeVideo() {
-  const framesDir = path.join(__dirname, 'frames-1007');
-  const outFile = path.join(__dirname, 'bbs-story-1007.mp4');
-  const audioFile = path.join(__dirname, 'audio-1007.wav');
+  const framesDir = path.join(filmDir, 'frames');
+  const outFile = path.join(filmDir, 'bbs-story.mp4');
+  const audioFile = path.join(filmDir, 'audio.wav');
   const ffArgs = [
     '-y',
     '-framerate', String(FPS),
@@ -74,22 +106,8 @@ function encodeVideo() {
 }
 
 async function openFilm() {
-  const browser = await chromium.launch({
-    executablePath: EXECUTABLE,
-    headless: true,
-    args: [
-      '--no-sandbox',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      '--force-device-scale-factor=1',
-      '--font-render-hinting=none',
-      '--disable-lcd-text'
-    ]
-  });
-  const page = await browser.newPage({
-    viewport: { width: 1920, height: 1080 },
-    deviceScaleFactor: 1
-  });
+  const browser = await launchBrowser();
+  const page = await newViewportPage(browser);
   page.on('pageerror', (err) => console.error('[pageerror]', err));
   page.on('console', (msg) => {
     if (msg.type() === 'error') console.error('[console]', msg.text());
@@ -110,18 +128,23 @@ async function renderFrame(page, time, filePath) {
 }
 
 async function preview() {
-  const times = getOption('--times', '0.9,4.6,5.8,7.2,7.7,8.5,9.0,10.5,13.5,15.4,17.8,19.9,20.4,21.5,22.3,22.6,22.9,23.2,23.4,23.75,23.95,24.3,24.8,25.1,25.6,25.95,26.3,26.7,29.8,30.8,31.3,31.5,31.65,32.2,33.6,34.5,36.0,37.4,38.5,41.8,45.0')
+  const defaultTimes = DEFAULT_PREVIEW_TIMES[filmId] || '';
+  const times = getOption('--times', defaultTimes)
     .split(',')
     .map((x) => parseFloat(x.trim()))
     .filter((x) => Number.isFinite(x));
-  const outDir = path.join(__dirname, 'preview-1007');
+  if (times.length === 0) {
+    console.error(`No preview times for film "${filmId}"; pass --times=a,b,c`);
+    process.exit(1);
+  }
+  const outDir = path.join(filmDir, 'preview');
   ensureDir(outDir);
   const { browser, page } = await openFilm();
   try {
     for (const time of times) {
       const file = path.join(outDir, `t_${time.toFixed(2).replace('.', '_')}.png`);
       await renderFrame(page, time, file);
-      console.log('Preview', time.toFixed(2), '->', path.relative(__dirname, file));
+      console.log('Preview', time.toFixed(2), '->', path.relative(process.cwd(), file));
     }
   } finally {
     await browser.close();
@@ -129,7 +152,7 @@ async function preview() {
 }
 
 async function renderAllFrames() {
-  const framesDir = path.join(__dirname, 'frames-1007');
+  const framesDir = path.join(filmDir, 'frames');
   fs.rmSync(framesDir, { recursive: true, force: true });
   ensureDir(framesDir);
 
