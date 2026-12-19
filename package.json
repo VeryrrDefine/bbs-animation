@@ -6,16 +6,22 @@
   "scripts": {
     "audio:1007": "python3 src/1007/audio.py",
     "audio:1008": "python3 src/1008/audio.py",
+    "audio:making-of": "python3 src/making-of/audio.py",
     "preview:1007": "node src/common/render.mjs 1007 --preview",
     "preview:1008": "node src/common/render.mjs 1008 --preview",
+    "preview:making-of": "node src/common/render.mjs making-of --preview",
     "frames:1007": "node src/common/render.mjs 1007 --frames",
     "frames:1008": "node src/common/render.mjs 1008 --frames",
+    "frames:making-of": "node src/common/render.mjs making-of --frames",
     "encode:1007": "node src/common/render.mjs 1007 --encode",
     "encode:1008": "node src/common/render.mjs 1008 --encode",
+    "encode:making-of": "node src/common/render.mjs making-of --encode",
     "cover:1007": "node src/common/render-cover.mjs 1007",
     "cover:1008": "node src/common/render-cover.mjs 1008",
+    "cover:making-of": "node src/common/render-cover.mjs making-of",
     "build:1007": "bash src/1007/render.sh",
-    "build:1008": "bash src/1008/render.sh"
+    "build:1008": "bash src/1008/render.sh",
+    "build:making-of": "bash src/making-of/render.sh"
   },
   "dependencies": {
     "playwright-core": "^1.66.1"

@@ -12,7 +12,8 @@ export async function launchBrowser() {
       '--hide-scrollbars',
       '--force-device-scale-factor=1',
       '--font-render-hinting=none',
-      '--disable-lcd-text'
+      '--disable-lcd-text',
+      '--allow-file-access-from-files'
     ]
   });
 }

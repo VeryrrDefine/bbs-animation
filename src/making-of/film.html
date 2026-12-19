@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="utf-8">
+  <title>Making Of — 代码如何拍出两部短片 (#1007 × #1008)</title>
+  <link rel="stylesheet" href="../common/assets/theme.css">
+  <link rel="stylesheet" href="film.css">
+</head>
+
+<body>
+  <div id="stage">
+    <div id="bg"></div>
+    <div id="grid"></div>
+
+    <!-- Live film captures (driven per frame by film.js) -->
+    <iframe id="film1007" class="film-iframe" src="../1007/film.html" tabindex="-1" aria-hidden="true"></iframe>
+    <iframe id="film1008" class="film-iframe" src="../1008/film.html" tabindex="-1" aria-hidden="true"></iframe>
+
+    <!-- ============ S0 cold open ============ -->
+    <section class="scene" id="s0">
+      <div id="s0Veil"></div>
+      <div class="s0-stat" id="s0Stat1">
+        <span class="num">46 s + 40 s</span>
+        <span class="sub">TWO FILMS</span>
+      </div>
+      <div class="s0-stat" id="s0Stat2">
+        <span class="num">2580 frames</span>
+        <span class="sub">30 FPS · CODE-RENDERED</span>
+      </div>
+      <div class="s0-stat" id="s0Stat3">
+        <span class="num">0 摄像机 · 0 演员 · 0 剪辑软件</span>
+        <span class="sub">NO CAMERA · NO ACTORS · NO NLE</span>
+      </div>
+      <div id="s0Title">
+        <div class="s0-kicker">MAKING OF · 幕后制作</div>
+        <h1>代码如何拍出两部短片</h1>
+        <div class="s0-en">CODE-RENDERED SHORT FILMS · MAKING OF</div>
+        <div class="s0-term"><span class="prompt">$</span><span id="s0Cmd">render --code</span><span class="block-cursor"></span></div>
+      </div>
+      <div id="s0Tag"><b>#1007</b> × <b>#1008</b> · 实时渲染画面</div>
+    </section>
+
+    <!-- ============ S1 two films ============ -->
+    <section class="scene" id="s1">
+      <div class="scene-tag"><b>01</b>两部成片 · SIDE BY SIDE</div>
+
+      <div class="s1-card" id="s1CardA">
+        <div class="s1-head">
+          <div class="s1-id">
+            <span class="s1-tag">#1007</span>
+            <span class="s1-title">《我在雾里》</span>
+          </div>
+          <div class="s1-headmeta"><b>46 s</b> · 30 fps<br>整屏缩放 · 4 条字幕</div>
+        </div>
+        <div class="s1-media-frame">
+          <div class="s1-live"><i></i>实时渲染 · #1007</div>
+          <div class="s1-filmtime">FILM TIME <b id="s1TimeA">00.00 s</b></div>
+        </div>
+        <div class="s1-foot">
+          <div class="s1-stat"><div class="v"><em>46.0</em> s</div><div class="l">DURATION</div></div>
+          <div class="s1-stat"><div class="v">30 <em>fps</em></div><div class="l">FRAME RATE</div></div>
+          <div class="s1-stat"><div class="v"><em>1380</em></div><div class="l">FRAMES</div></div>
+        </div>
+      </div>
+
+      <div class="s1-card" id="s1CardB">
+        <div class="s1-head">
+          <div class="s1-id">
+            <span class="s1-tag">#1008</span>
+            <span class="s1-title">《高价回收》</span>
+          </div>
+          <div class="s1-headmeta"><b>40 s</b> · 30 fps<br>固定机位 · 单楼刷屏</div>
+        </div>
+        <div class="s1-media-frame">
+          <div class="s1-live"><i></i>实时渲染 · #1008</div>
+          <div class="s1-filmtime">FILM TIME <b id="s1TimeB">00.00 s</b></div>
+        </div>
+        <div class="s1-foot">
+          <div class="s1-stat"><div class="v"><em>40.0</em> s</div><div class="l">DURATION</div></div>
+          <div class="s1-stat"><div class="v">30 <em>fps</em></div><div class="l">FRAME RATE</div></div>
+          <div class="s1-stat"><div class="v"><em>1200</em></div><div class="l">FRAMES</div></div>
+        </div>
+      </div>
+
+      <div id="s1Spec">
+        <div class="spec-chip"><b>1920×1080</b></div>
+        <div class="spec-chip"><b>30 fps</b></div>
+        <div class="spec-chip"><b>H.264 + AAC</b></div>
+        <div class="spec-chip"><b>48 kHz</b>&nbsp;mono audio</div>
+      </div>
+    </section>
+
+    <!-- ============ S2 repository tree ============ -->
+    <section class="scene scene-solid" id="s2">
+      <div class="s2-title">仓库结构 <span>ONE DIRECTORY PER FILM</span></div>
+      <div class="s2-term">
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title">veryrrd@bbs: ~/projects/bbs-animation</span>
+          <span class="term-tag">tree · src</span>
+        </div>
+        <div class="s2-term-body" id="s2Tree">
+          <div class="tree-cmd"><span class="prompt">$</span>tree -L 3 src</div>
+        </div>
+      </div>
+      <div class="s2-side">
+        <div class="s2-side-title">共享工具链 <span>src/common → films</span></div>
+        <div id="s2Flows"></div>
+        <div class="s2-note reveal" id="s2Note">新增影片 = 新建 <code>src/&lt;编号&gt;/</code> 目录，不复制一套工具链。</div>
+      </div>
+    </section>
+
+    <!-- ============ S3 deterministic timeline ============ -->
+    <section class="scene" id="s3">
+      <div class="editor" id="s3Editor">
+        <div class="editor-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title" id="s3File">src/1008/film.js</span>
+          <span class="ed-tag">renderAt · deterministic timeline</span>
+        </div>
+        <div class="editor-body" id="s3EditorBody">
+          <div class="code-layer on" id="s3Layer1008"></div>
+          <div class="code-layer" id="s3Layer1007"></div>
+        </div>
+      </div>
+
+      <div class="s3-right">
+        <div class="call-card">
+          <div class="cc-label">每帧调用 · DETERMINISTIC CALL</div>
+          <div class="call-code">window.<span class="fn">renderAt</span>(i / <span class="num">30</span>);</div>
+          <div class="call-steps" id="s3StepsTimeline">
+            <div class="call-step"><span class="n">1</span><span>t = seconds · 时间</span></div>
+            <div class="call-step"><span class="n">2</span><span>reveal floors · 楼层</span></div>
+            <div class="call-step"><span class="n">3</span><span>counters / foldCount</span></div>
+            <div class="call-step"><span class="n">4</span><span>scrollY · 页面滚动</span></div>
+            <div class="call-step"><span class="n">5</span><span>#camera transform</span></div>
+          </div>
+          <div class="call-steps" id="s3StepsZoom" style="display:none">
+            <div class="call-step"><span class="n">1</span><span>reset world · 重置</span></div>
+            <div class="call-step"><span class="n">2</span><span>Range · 测量包围盒</span></div>
+            <div class="call-step"><span class="n">3</span><span>scale + focus center</span></div>
+            <div class="call-step"><span class="n">4</span><span>translate × scale</span></div>
+          </div>
+        </div>
+
+        <div class="s3-media-frame" id="s3MediaFrame">
+          <div class="s3-media-hole">
+            <div class="s3-badge"><i></i><span id="s3Badge">#1008 · 实时成片对照</span></div>
+            <div class="s3-time-badge"><b id="s3Time">t = 22.00 s</b></div>
+          </div>
+          <div class="s3-media-foot">
+            <span id="s3FootLeft">FPS 30 · DURATION 40</span>
+            <span id="s3FootRight">frames: <b>1200</b> · <b>renderAt(i / FPS)</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="s3-summary" id="s3Summary">
+        <div class="s3-sum-panel">
+          <div class="s3-sum-kicker">DETERMINISTIC TIMELINE</div>
+          <div class="s3-sum-title">同一时间点，永远是同一帧</div>
+          <div class="s3-sum-row">
+            <div class="sum-card">
+              <div class="k">#1007 《我在雾里》</div>
+              <div class="big"><em id="s3CountA">0</em> 帧</div>
+              <div class="sub">46 s × 30 fps = 1380</div>
+            </div>
+            <div class="sum-card">
+              <div class="k">#1008 《高价回收》</div>
+              <div class="big"><em id="s3CountB">0</em> 帧</div>
+              <div class="sub">40 s × 30 fps = 1200</div>
+            </div>
+            <div class="sum-card">
+              <div class="k">TOTAL</div>
+              <div class="big"><em id="s3CountC">0</em> 帧</div>
+              <div class="sub">2580 次 renderAt(t)</div>
+            </div>
+          </div>
+          <div class="s3-sum-code"><span class="tok-kw">function</span> <span class="tok-fn">rand</span>(seed) {
+  <span class="tok-kw">return</span> frac(<span class="tok-fn">Math.sin</span>(seed * <span class="tok-num">12.9898</span> + <span class="tok-num">78.233</span>) * <span class="tok-num">43758.5453</span>);
+}
+<span class="tok-com">// 固定时钟 · 固定随机种子 · 不读取系统时间</span></div>
+          <div class="s3-sum-chips">
+            <div class="s3-sum-chip">固定时钟</div>
+            <div class="s3-sum-chip">固定随机种子</div>
+            <div class="s3-sum-chip">同一时间点 → 同一帧</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ S4 visual tricks ============ -->
+    <section class="scene" id="s4">
+      <div class="s4-part" id="s4A">
+        <div class="s4-part-title">
+          <span class="chip">#1007</span>《我在雾里》
+          <span class="sub">全屏缩放 · #world / #subtitle</span>
+        </div>
+        <div class="s4-media-outer">
+          <div class="s4-media-hole">
+            <div class="s4-live"><i></i>#1007 成片 · 实时对照</div>
+            <div class="s4-zoom-badge">ZOOM <b id="s4AZoomLabel">① 2.60×</b></div>
+            <div class="s4-time-badge">t = <b id="s4ATime">4.30 s</b></div>
+            <div class="s4-note-badge" id="s4ANote">#subtitle 固定在缩放层外</div>
+          </div>
+        </div>
+
+        <div class="s4-panel s4-panel-a">
+          <div class="s4-panel-title">
+            <span><b>#world</b> 缩放层 · <b>#subtitle</b> 固定层</span>
+            <span>zoom vs. fixed</span>
+          </div>
+          <div class="s4-layers">
+            <div class="s4-diagram-tag">#world · transform: scale(...)</div>
+            <div class="s4-world" id="s4WorldDiagram">
+              <div class="wl"><i></i><i></i><i></i></div>
+              <div class="wring"></div>
+              <div class="wt">这帖子写的啥啊，全是乱码？</div>
+              <div class="wb">veryrrd.googology.top/bbs/1007.html<br><em>整屏缩放目标中心 = fx, fy</em></div>
+            </div>
+            <div class="s4-sub-fixed" id="s4SubDiagram">这帖子写的啥啊，全是乱码？</div>
+          </div>
+          <div class="s4-snippet"><span class="ln">291</span>world.style.transform = <span class="str">'translate3d('</span> + tx.toFixed(<span class="num">2</span>) + <span class="str">'px,'</span> + ty.toFixed(<span class="num">2</span>) + <span class="str">'px,0) scale('</span> + scale.toFixed(<span class="num">4</span>) + <span class="str">')'</span>;
+<span class="ln">1278</span><span class="hi">&lt;div id="subtitle"&gt;</span> … 字幕在缩放层外 … &lt;/div&gt;
+<span class="ln">1283</span>&lt;div id="blackout"&gt;&lt;/div&gt;  <span class="com"># 黑场同样不随 #world 缩放</span></div>
+        </div>
+
+        <div class="s4-timeline">
+          <div class="tl-head">
+            <span><b>时间轴</b> 0.0 s → 46.0 s · 8 个缩放点 · 4 条字幕</span>
+            <span class="legend">
+              <span><i class="lg-dot p"></i>缩放 ①–⑧</span>
+              <span><i class="lg-dot"></i>字幕 S1–S4</span>
+            </span>
+          </div>
+          <div class="tl-inner">
+            <div class="tl-track" id="s4ATrack"></div>
+            <div class="tl-cap-row" id="s4ACaps"></div>
+            <div class="tl-playhead" id="s4APlayhead"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s4-part" id="s4B">
+        <div class="s4-part-title">
+          <span class="chip">#1008</span>《高价回收》
+          <span class="sub">单楼刷屏框 · 折叠计数 · 独立相机与滚动</span>
+        </div>
+        <div class="s4-media-outer">
+          <div class="s4-media-hole">
+            <div class="s4-live"><i></i>#1008 成片 · 实时对照</div>
+            <div class="s4-zoom-badge" id="s4BPhaseBadge">PHASE <b id="s4BPhase">刷屏中</b></div>
+            <div class="s4-time-badge">t = <b id="s4BTime">21.70 s</b></div>
+            <div class="s4-note-badge" id="s4BNote">展开 <b id="s4BFrameFold">1</b> 个楼 · 单个 <b>.spam-box</b></div>
+          </div>
+        </div>
+
+        <div class="s4-panel s4-bcard1">
+          <div class="s4-panel-title">
+            <span><b>FOLD COUNT</b> 单楼刷屏 · 虚拟 500 层</span>
+            <span>21.7 → 29.0 s</span>
+          </div>
+          <div class="s4-formula">
+            <span class="lhs">count</span><span class="op">=</span><span class="fn">Math.floor</span>(<span class="num">500</span> * easeIn(u)²)
+          </div>
+          <div class="s4-fold-row">
+            <div class="s4-fold">展开 <b id="s4Fold">1</b> 个楼</div>
+            <div class="s4-fold-progress"><div id="s4FoldBar"></div></div>
+          </div>
+          <div class="s4-spam-diagram">
+            <div class="spam-box-demo" id="s4SpamDemo">你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我你骗我</div>
+            <div class="spam-ghost">DOM 里只有<br>1 个固定高度<br>.spam-box</div>
+          </div>
+        </div>
+
+        <div class="s4-panel s4-bcard2">
+          <div class="s4-panel-title">
+            <span><b>HUD</b> 固定在相机外 · 两条独立轴</span>
+            <span>#camera ≠ #threadScroller</span>
+          </div>
+          <div class="s4-hud-demo">
+            <div class="hud-mini ban" id="s4HudPanel">
+              <div class="hm-top"><i></i>THREAD HUD · #1008</div>
+              <div class="hm-val">回复 <b id="s4HudReplies">1</b> · 楼层 <b id="s4HudFloors">2 / 2</b><br><span id="s4HudLive">刷屏中</span></div>
+            </div>
+            <div class="hud-mini axis-mini red">
+              <div class="hm-top"><i></i>#camera</div>
+              <div class="ax-line"><b>scale</b> 1.30 → 1.02<br><b>shake</b> × spam env</div>
+            </div>
+            <div class="hud-mini axis-mini">
+              <div class="hm-top"><i></i>#threadScroller</div>
+              <div class="ax-line"><b>scrollY</b> + creep<br><b>independent</b> of camera</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s4-timeline">
+          <div class="tl-head">
+            <span><b>时间轴</b> 21.7 s → 29.6 s · 刷屏 / 冻结 / 封禁</span>
+            <span class="legend">
+              <span><i class="lg-dot"></i>折叠楼层 1 → 500</span>
+              <span><i class="lg-dot p"></i>Admin Bot</span>
+            </span>
+          </div>
+          <div class="tl-inner" style="height: 104px">
+            <div class="tl-track" id="s4BTrack"></div>
+            <div class="tl-sub" id="s4BSub"></div>
+            <div class="tl-playhead" id="s4BPlayhead"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ S5 sound ============ -->
+    <section class="scene scene-solid" id="s5">
+      <div class="s5-head"><b>03</b>声音 <span>Python 标准库 · 无外部素材</span></div>
+
+      <div class="editor">
+        <div class="editor-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title" id="s5CodeFile">src/1008/audio.py</span>
+          <span class="ed-tag">synthesized audio</span>
+        </div>
+        <div class="editor-body">
+          <div class="code-layer on" id="s5LayerPy"></div>
+          <div class="code-layer" id="s5LayerDsp"></div>
+        </div>
+      </div>
+
+      <div class="s5-term">
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title">bash · sound synthesis</span>
+          <span class="term-tag">48 kHz · mono · 16-bit</span>
+        </div>
+        <div class="s5-term-body">
+          <div id="s5Term1008">
+            <div class="cmd"><span class="prompt">$</span>python3 src/1008/audio.py</div>
+            <div class="out">peak=0.886, gain=0.926</div>
+            <div class="out">Wrote <b>.../src/1008/audio.wav</b> (40.0s, 48000 Hz, mono)</div>
+          </div>
+          <div id="s5Term1007" style="display:none">
+            <div class="cmd"><span class="prompt">$</span>python3 src/1007/audio.py</div>
+            <div class="out">peak=0.706, gain=1.000</div>
+            <div class="out">Wrote <b>.../src/1007/audio.wav</b> (46.0s, 48000 Hz, mono)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s5-wave-panel">
+        <div class="wave-head">
+          <div class="w-title"><b id="s5WaveId">#1008</b><span id="s5WaveTitle">《高价回收》 · 40.0 s</span></div>
+          <div class="w-meta" id="s5WaveMeta">240 envelope buckets · events aligned with film.js</div>
+        </div>
+        <div class="wave-area">
+          <div class="wave-bars" id="s5BarsMain1008"></div>
+          <div class="wave-bars" id="s5BarsMain1007"></div>
+          <div class="wave-markers" id="s5MarksMain1008"></div>
+          <div class="wave-markers" id="s5MarksMain1007"></div>
+          <div class="wave-playhead" id="s5PlayMain1008"></div>
+          <div class="wave-playhead" id="s5PlayMain1007"></div>
+        </div>
+      </div>
+
+      <div class="s5-zoom">
+        <div class="wave-head">
+          <div class="w-title"><b>#1008</b>19.0–23.0 s 局部放大 · 0.6 s 绝对静音</div>
+          <div class="w-meta"><span class="dead-callout" id="s5DeadCallout"><b>0.6 s</b> 死寂 · 20.20–20.80</span></div>
+        </div>
+        <div class="wave-area">
+          <div class="wave-bars" id="s5BarsZoom"></div>
+          <div class="wave-markers" id="s5MarksZoom"></div>
+        </div>
+        <div class="s5-zoom-labels">
+          <span>19.0 s</span>
+          <span><b>DEAD_START 20.20</b> → <b>DEAD_END 20.80</b> · WOOD_TONE 20.80</span>
+          <span>23.0 s</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ S6 frame rendering ============ -->
+    <section class="scene scene-solid" id="s6">
+      <div class="s6-head"><b>04</b>渲染 <span>Playwright · headless Chromium · frame capture</span></div>
+
+      <div class="editor">
+        <div class="editor-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title">src/common/render.mjs</span>
+          <span class="ed-tag">frame capture engine</span>
+        </div>
+        <div class="editor-body">
+          <div class="code-layer on" id="s6Layer1"></div>
+          <div class="code-layer" id="s6Layer2"></div>
+          <div class="code-layer" id="s6Layer3"></div>
+        </div>
+      </div>
+
+      <div class="s6-term">
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title">veryrrd@bbs: ~/projects/bbs-animation</span>
+          <span class="term-tag">render.mjs · 1008</span>
+        </div>
+        <div class="s6-term-body" id="s6TermBody"></div>
+      </div>
+
+      <div class="s6-worker">
+        <div class="s6-worker-head">
+          <div class="wt"><b>PARALLEL</b>并行渲染 · 6 workers · 共享队列</div>
+          <div class="wm">nextFrame <b id="s6NextFrame">00000</b> / 01200</div>
+        </div>
+        <div class="s6-queue">
+          <div id="s6QueueFill"></div>
+          <span>worker 0..5 ← 共享帧队列 nextFrame++</span>
+          <span>输出 <b>frames/%05d.png</b></span>
+        </div>
+        <div class="s6-lanes" id="s6Lanes"></div>
+      </div>
+
+      <div class="s6-wall">
+        <div class="s6-wall-head">
+          <div class="wt"><b>FRAMES</b>帧序列缩略图墙</div>
+          <div class="wm" id="s6WallCount">0 / 1200 PNG · 1920×1080</div>
+        </div>
+        <div class="wall-grid" id="s6WallGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ S7 encoding + covers ============ -->
+    <section class="scene scene-solid" id="s7">
+      <div class="s7-head"><b>05</b>编码与封面 <span>ffmpeg · H.264 + AAC · Chromium cover render</span></div>
+
+      <div class="s7-term">
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span class="term-title">bash · ffmpeg</span>
+          <span class="term-tag">libx264 + aac</span>
+        </div>
+        <div class="s7-term-body">
+          <div class="s7-cmd" id="s7Cmd"><span class="prompt">$</span> node src/common/render.mjs 1008 --encode
+<span class="more">Encoding:</span> ffmpeg -y <span class="flag">-framerate</span> <span class="val">30</span> -i <span class="str">.../frames/%05d.png</span> -i <span class="str">.../audio.wav</span>
+  <span class="flag">-c:v</span> <span class="val">libx264</span> <span class="flag">-preset</span> <span class="val">slow</span> <span class="flag">-crf</span> <span class="val">17</span> <span class="flag">-pix_fmt</span> <span class="val">yuv420p</span> <span class="flag">-r</span> <span class="val">30</span>
+  <span class="flag">-movflags</span> <span class="val">+faststart</span> <span class="flag">-c:a</span> <span class="val">aac</span> <span class="flag">-b:a</span> <span class="val">160k</span> <span class="flag">-shortest</span> <span class="str">.../bbs-story.mp4</span></div>
+          <div class="s7-enc-row">
+            <span>ENCODE</span>
+            <div class="s7-enc-bar"><div id="s7EncFill"></div></div>
+            <span><b id="s7EncFrame">0000</b> / 1200 · <b id="s7EncPct">0%</b></span>
+          </div>
+          <div class="s7-out" id="s7Out">
+            <div class="tl" data-in="0.9">Input #0, image2, from '.../frames/%05d.png':</div>
+            <div class="tl" data-in="1.3">  Duration: 00:00:40.00, start: 0.000000, bitrate: N/A</div>
+            <div class="tl" data-in="1.7">    Stream #0:0: Video: png, rgb24(pc), <em>1920x1080</em>, <em>30 fps</em></div>
+            <div class="tl" data-in="2.1">Input #1, wav, from '.../audio.wav':</div>
+            <div class="tl" data-in="2.5">    Stream #1:0: Audio: pcm_s16le, <em>48000 Hz</em>, mono, s16, 768 kb/s</div>
+            <div class="tl" data-in="2.9">Output #0, mp4, to '.../bbs-story.mp4':</div>
+            <div class="tl" data-in="3.3">    Stream #0:0: Video: <em>h264</em>, <em>yuv420p</em>, 1920x1080, 30 fps</div>
+            <div class="tl" data-in="3.7">    Stream #0:1: Audio: <em>aac</em>, 48000 Hz, mono, 160 kb/s</div>
+            <div class="tl hi" data-in="5.1">frame= 1200 fps= 75 q=-1.0 Lsize= 11045kB time=00:00:40.00 bitrate=2262kbits/s speed=2.5x</div>
+            <div class="tl ok" data-in="5.2">Wrote .../src/1008/bbs-story.mp4</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s7-results">
+        <div class="res-card" id="s7Res1008">
+          <div class="res-head">
+            <div class="res-thumb"><img src="../1008/cover.png" alt=""></div>
+            <div class="res-title">
+              <div class="p"><b>#1008</b>src/1008/bbs-story.mp4</div>
+              <div class="t">《高价回收》 · H.264 + AAC · 1920×1080 @ 30 fps</div>
+            </div>
+            <div class="res-dur"><div class="d">40.000 s</div><div class="l">FFPROBE</div></div>
+          </div>
+          <div class="res-specs">
+            <div class="res-spec" data-in="5.5"><span>video</span><b class="v">h264</b></div>
+            <div class="res-spec" data-in="5.7"><span>audio</span><b class="v">aac</b></div>
+            <div class="res-spec" data-in="5.9"><span>size</span><b class="v">1920×1080</b></div>
+            <div class="res-spec" data-in="6.1"><span>fps</span><b class="v">30/1</b></div>
+            <div class="res-spec" data-in="6.3"><span>frames</span><b class="v">1200</b></div>
+            <div class="res-spec warm" data-in="6.5"><span>duration</span><b class="v">40.000000</b></div>
+          </div>
+        </div>
+
+        <div class="res-card" id="s7Res1007">
+          <div class="res-head">
+            <div class="res-thumb"><img src="../1007/cover.png" alt=""></div>
+            <div class="res-title">
+              <div class="p"><b>#1007</b>src/1007/bbs-story.mp4</div>
+              <div class="t">《我在雾里》 · H.264 + AAC · 1920×1080 @ 30 fps</div>
+            </div>
+            <div class="res-dur"><div class="d">46.000 s</div><div class="l">FFPROBE</div></div>
+          </div>
+          <div class="res-specs">
+            <div class="res-spec" data-in="8.4"><span>video</span><b class="v">h264</b></div>
+            <div class="res-spec" data-in="8.6"><span>audio</span><b class="v">aac</b></div>
+            <div class="res-spec" data-in="8.8"><span>size</span><b class="v">1920×1080</b></div>
+            <div class="res-spec" data-in="9.0"><span>fps</span><b class="v">30/1</b></div>
+            <div class="res-spec" data-in="9.2"><span>frames</span><b class="v">1380</b></div>
+            <div class="res-spec warm" data-in="9.4"><span>duration</span><b class="v">46.000000</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s7-cover" id="s7Cover">
+        <div class="s7-cover-head">
+          <span><b>封面</b>cover.html → cover.png</span>
+          <span class="accent">HEADLESS CHROMIUM · 1920×1080 SCREENSHOT</span>
+        </div>
+        <div class="s7-cover-row">
+          <div class="cv-cmd"><span class="prompt">$</span>node src/common/render-cover.mjs 1008
+<span style="color:#667892">$</span> <span class="out">Wrote src/1008/cover.png</span>
+<span style="color:#667892">$</span> node src/common/render-cover.mjs 1007
+<span style="color:#667892">$</span> <span class="out">Wrote src/1007/cover.png</span></div>
+          <div class="cv-card" id="s7Cv1008"><img src="../1008/cover.png" alt=""><span>src/1008/cover.png · 1920×1080</span></div>
+          <div class="cv-card" id="s7Cv1007"><img src="../1007/cover.png" alt=""><span>src/1007/cover.png · 1920×1080</span></div>
+          <div class="cv-note">
+            <div><b>同一套 Chromium 思路</b>，只截一帧。</div>
+            <div>读取 <code>cover.html</code>，等字体就绪，截取 1920×1080 PNG。</div>
+            <div>两部片的封面与成片共用 <code>src/common/</code> 工具链。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ S8 one-command rebuild + ending ============ -->
+    <section class="scene" id="s8">
+      <div class="s8-part" id="s8Build">
+        <div class="s8-head"><b>06</b>一键重建 <span>bash src/1008/render.sh --workers=6</span></div>
+
+        <div class="s8-term">
+          <div class="term-bar">
+            <div class="term-dots"><i></i><i></i><i></i></div>
+            <span class="term-title">veryrrd@bbs: ~/projects/bbs-animation</span>
+            <span class="term-tag">build.sh · 1008</span>
+          </div>
+          <div class="s8-term-body">
+            <div class="s8-cmd"><span class="prompt">$</span><span class="typed" id="s8Typed"></span><span class="block-cursor" style="width:10px;height:19px;vertical-align:-3px;margin-left:4px"></span></div>
+            <div class="bstep" id="s8Step1">
+              <div class="bstep-line"><span class="tag">[1/4]</span><span>Synthesizing audio.wav for 1008 ...</span><span class="st" id="s8St1">…</span></div>
+              <div class="bstep-bar"><i id="s8Bar1"></i></div>
+            </div>
+            <div class="bstep" id="s8Step2">
+              <div class="bstep-line"><span class="tag">[2/4]</span><span>Rendering frames for 1008 ...</span><span class="st" id="s8St2">…</span></div>
+              <div class="bstep-bar"><i id="s8Bar2"></i></div>
+            </div>
+            <div class="bstep" id="s8Step3">
+              <div class="bstep-line"><span class="tag">[3/4]</span><span>Encoding bbs-story.mp4 for 1008 ...</span><span class="st" id="s8St3">…</span></div>
+              <div class="bstep-bar"><i id="s8Bar3"></i></div>
+            </div>
+            <div class="bstep" id="s8Step4">
+              <div class="bstep-line"><span class="tag">[4/4]</span><span>Rendering cover.png for 1008 ...</span><span class="st" id="s8St4">…</span></div>
+              <div class="bstep-bar"><i id="s8Bar4"></i></div>
+            </div>
+            <div class="s8-done" id="s8Done">
+              <div><span class="ok">Done.</span></div>
+              <div><span class="dim">-rw-r--r-- 1 veryrrd veryrrd 11M Dec 19 11:29</span> src/1008/bbs-story.mp4</div>
+              <div><span class="dim">-rw-r--r-- 1 veryrrd veryrrd 832K Dec 19 11:29</span> src/1008/cover.png</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s8-tile" id="s8TileAudio">
+          <div class="s8-tilehead"><b>1</b>audio.py → audio.wav</div>
+          <div class="s8-tilebody">
+            <div class="s8-audio-bars" id="s8AudioBars"></div>
+            <div class="s8-tilefoot"><b>40.0 s</b> · 48000 Hz · mono · AAC 160k</div>
+          </div>
+        </div>
+        <div class="s8-tile" id="s8TileFrames">
+          <div class="s8-tilehead"><b>2</b>render.mjs → frames/</div>
+          <div class="s8-tilebody">
+            <div class="s8-mini-frames" id="s8MiniFrames"></div>
+            <div class="s8-tilefoot"><b>1200</b> PNG · 1920×1080 · 30 fps</div>
+          </div>
+        </div>
+        <div class="s8-tile" id="s8TileMp4">
+          <div class="s8-tilehead"><b>3</b>ffmpeg → bbs-story.mp4</div>
+          <div class="s8-tilebody">
+            <div class="s8-mp4-overlay">
+              <div class="tag"><b>●</b> MP4 · H.264 + AAC</div>
+              <div class="dur">40.0 s</div>
+            </div>
+          </div>
+        </div>
+        <div class="s8-tile" id="s8TileCover">
+          <div class="s8-tilehead"><b>4</b>cover.html → cover.png</div>
+          <div class="s8-tilebody">
+            <img src="../1008/cover.png" alt="">
+            <div class="s8-tilefoot" style="background:rgba(4,8,16,.62)">src/1008/cover.png</div>
+          </div>
+        </div>
+
+        <div class="s8-pipeline">
+          <div class="s8-pipeline-head">
+            <span><b>重建流水线</b>一条命令，四个阶段</span>
+            <span>AUDIO → FRAMES → MP4 → COVER</span>
+          </div>
+          <div class="pipe-flow">
+            <div class="pipe-node" id="s8Pipe1">
+              <div class="pn-top"><span>01 · python3</span><b>audio.py</b></div>
+              <div class="pn-name">audio.wav</div>
+              <div class="pn-desc">48 kHz · mono · 合成配乐</div>
+            </div>
+            <div class="pipe-arrow" id="s8Arrow1">→</div>
+            <div class="pipe-node" id="s8Pipe2">
+              <div class="pn-top"><span>02 · Chromium</span><b>render.mjs</b></div>
+              <div class="pn-name">frames/*.png</div>
+              <div class="pn-desc">1200 帧 · 1920×1080 · 30 fps</div>
+            </div>
+            <div class="pipe-arrow" id="s8Arrow2">→</div>
+            <div class="pipe-node" id="s8Pipe3">
+              <div class="pn-top"><span>03 · ffmpeg</span><b>libx264 + aac</b></div>
+              <div class="pn-name">bbs-story.mp4</div>
+              <div class="pn-desc">CRF 17 · faststart · 40 s</div>
+            </div>
+            <div class="pipe-arrow" id="s8Arrow3">→</div>
+            <div class="pipe-node" id="s8Pipe4">
+              <div class="pn-top"><span>04 · Chromium</span><b>render-cover.mjs</b></div>
+              <div class="pn-name">cover.png</div>
+              <div class="pn-desc">cover.html → 1920×1080 PNG</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s8-part" id="s8Gallery">
+        <div class="s8-g-title">SRC / TWO FINAL FILMS</div>
+        <div class="s8-g-sub">代码写好，两部成片躺在各自的目录里</div>
+        <div class="gcard" id="gcard1007">
+          <div class="gcard-img"><img src="../1007/cover.png" alt=""></div>
+          <div class="gcard-body">
+            <div class="row"><span class="id">#1007</span><span class="title">《我在雾里》</span></div>
+            <div class="path">src/1007/bbs-story.mp4</div>
+            <div class="meta"><b>46.0 s</b> · 30 fps · <b>1380</b> frames · 1920×1080 · H.264 + AAC</div>
+          </div>
+        </div>
+        <div class="gcard" id="gcard1008">
+          <div class="gcard-img"><img src="../1008/cover.png" alt=""></div>
+          <div class="gcard-body">
+            <div class="row"><span class="id">#1008</span><span class="title">《高价回收》</span></div>
+            <div class="path">src/1008/bbs-story.mp4</div>
+            <div class="meta"><b>40.0 s</b> · 30 fps · <b>1200</b> frames · 1920×1080 · H.264 + AAC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s8-part" id="s8Ending">
+        <div class="s8-end-bg"></div>
+        <div class="s8-end-inner">
+          <div class="s8-end-kicker">CODE-RENDERED SHORT FILMS · MAKING OF</div>
+          <div id="s8EndingLine"><span id="s8EndingText"></span><span class="cursor-block"></span></div>
+          <div class="s8-end-sub" id="s8EndSub"><span class="tag">$</span>bash src/1007/render.sh<span class="sep">·</span><span class="tag">$</span>bash src/1008/render.sh</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="vignette"></div>
+    <div id="scanlines"></div>
+
+    <div id="hud">
+      <div class="hud-brand"><i></i><strong>MAKING OF</strong><span>代码如何拍出两部短片</span></div>
+      <div id="hudChapter">S0 · COLD OPEN</div>
+      <div class="hud-right">
+        <span>FRAME <b id="hudFrame">00000</b> / 06000</span>
+        <span class="sep">/</span>
+        <span><b id="hudTime">00:00.0</b> / 03:20.0</span>
+      </div>
+    </div>
+    <div id="hudLine"><div id="hudProgress"></div></div>
+
+    <div id="caption"><div id="captionText"></div></div>
+    <div id="blackout"></div>
+  </div>
+
+  <script src="waveforms.js"></script>
+  <script src="film.js"></script>
+</body>
+
+</html>

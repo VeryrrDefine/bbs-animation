@@ -3,4 +3,5 @@ src/*/frames/
 src/*/preview/
 src/*/audio.wav
 src/*/bbs-story.mp4
+src/making-of/making-of.mp4
 */**/__pycache__

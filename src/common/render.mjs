@@ -45,11 +45,14 @@ if (!fpsMatch || !durationMatch) {
 const FPS = Number(fpsMatch[1]);
 const DURATION = Number(durationMatch[1]);
 const TOTAL_FRAMES = Math.round(FPS * DURATION);
+const outputMatch = filmSource.match(/var\s+OUTPUT\s*=\s*['"]([^'"]+)['"]\s*;/);
+const OUTPUT_NAME = outputMatch ? outputMatch[1] : 'bbs-story.mp4';
 const FILM_URL = pathToFileURL(filmHtml).href;
 
 const DEFAULT_PREVIEW_TIMES = {
   '1007': '0.9,4.6,5.8,7.2,7.7,8.5,9.0,10.5,13.5,15.4,17.8,19.9,20.4,21.5,22.3,22.6,22.9,23.2,23.4,23.75,23.95,24.3,24.8,25.1,25.6,25.95,26.3,26.7,29.8,30.8,31.3,31.5,31.65,32.2,33.6,34.5,36.0,37.4,38.5,41.8,45.0',
-  '1008': '0.5,1.5,2.4,3.05,3.6,5.2,6.9,8.2,9.6,10.9,12.3,13.9,14.6,16.2,17.2,18.9,20.5,21.6,22.4,23.6,25.8,28.9,29.4,30.4,31.8,33.4,34.8,35.1,36.5,38.6,39.5'
+  '1008': '0.5,1.5,2.4,3.05,3.6,5.2,6.9,8.2,9.6,10.9,12.3,13.9,14.6,16.2,17.2,18.9,20.5,21.6,22.4,23.6,25.8,28.9,29.4,30.4,31.8,33.4,34.8,35.1,36.5,38.6,39.5',
+  'making-of': '1.8,5.0,8.6,13.0,19.5,25.0,34.0,43.0,52.0,60.5,68.0,74.0,82.0,90.0,98.0,104.0,112.0,118.0,124.0,131.0,134.5,141.0,149.0,156.0,161.0,168.0,176.0,182.0,187.0,192.0,196.0,199.0'
 };
 
 const mode = hasFlag('--all')
@@ -78,7 +81,7 @@ function ensureDir(dir) {
 
 function encodeVideo() {
   const framesDir = path.join(filmDir, 'frames');
-  const outFile = path.join(filmDir, 'bbs-story.mp4');
+  const outFile = path.join(filmDir, OUTPUT_NAME);
   const audioFile = path.join(filmDir, 'audio.wav');
   const ffArgs = [
     '-y',

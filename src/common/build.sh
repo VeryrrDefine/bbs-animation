@@ -18,17 +18,17 @@ if [[ ! -d "$FILM_DIR" ]]; then
   exit 1
 fi
 
-echo "[1/4] Synthesizing audio.wav for #$FILM ..."
+echo "[1/4] Synthesizing audio.wav for $FILM ..."
 python3 "$FILM_DIR/audio.py"
 
-echo "[2/4] Rendering frames for #$FILM ..."
+echo "[2/4] Rendering frames for $FILM ..."
 node "$ROOT/src/common/render.mjs" "$FILM" --frames "$@"
 
-echo "[3/4] Encoding bbs-story.mp4 for #$FILM ..."
+echo "[3/4] Encoding bbs-story.mp4 for $FILM ..."
 node "$ROOT/src/common/render.mjs" "$FILM" --encode
 
-echo "[4/4] Rendering cover.png for #$FILM ..."
+echo "[4/4] Rendering cover.png for $FILM ..."
 node "$ROOT/src/common/render-cover.mjs" "$FILM"
 
 echo "Done."
-ls -lh "$FILM_DIR/bbs-story.mp4" "$FILM_DIR/cover.png"
+ls -lh "$FILM_DIR"/*.mp4 "$FILM_DIR/cover.png"

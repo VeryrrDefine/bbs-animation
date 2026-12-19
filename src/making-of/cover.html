@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <title>代码如何拍出两部短片 — Making Of Cover</title>
+  <style>
+    @font-face {
+      font-family: "JetBrains Mono";
+      src: url("../common/assets/JetBrainsMono-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --bg: #070b14;
+      --bg-deep: #03060c;
+      --ink: #e8f0fb;
+      --ink-2: #a7b7ce;
+      --ink-3: #687992;
+      --line: rgba(148, 180, 220, .17);
+      --line-strong: rgba(148, 180, 220, .32);
+      --cyan: #22d3ee;
+      --purple: #7c5cff;
+      --mono: "JetBrains Mono", "WenQuanYi Zen Hei Mono", monospace;
+      --sans: "WenQuanYi Zen Hei", "Noto Sans SC", system-ui, sans-serif;
+      --serif: "Source Han Serif CN", "Noto Serif SC", "Songti SC", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 1920px;
+      height: 1080px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      position: relative;
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .glow,
+    .grid,
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .glow {
+      background:
+        radial-gradient(1050px 720px at 88% -4%, rgba(34, 211, 238, .15), transparent 62%),
+        radial-gradient(980px 760px at 4% 104%, rgba(124, 92, 255, .19), transparent 62%),
+        radial-gradient(900px 600px at 50% 46%, rgba(34, 211, 238, .045), transparent 66%),
+        linear-gradient(155deg, #070c18 0%, #04070f 58%, #03050a 100%);
+    }
+
+    .grid {
+      background-image:
+        linear-gradient(rgba(148, 180, 220, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 180, 220, .05) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 86% 82% at 52% 46%, #000 34%, transparent 100%);
+      mask-image: radial-gradient(ellipse 86% 82% at 52% 46%, #000 34%, transparent 100%);
+    }
+
+    .vignette {
+      background: radial-gradient(ellipse 96% 94% at 50% 48%, transparent 58%, rgba(0, 0, 0, .52) 100%);
+    }
+
+    /* ===== top bar ===== */
+    header {
+      position: absolute;
+      top: 38px;
+      left: 72px;
+      right: 72px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 13px var(--mono);
+      letter-spacing: .12em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink-2);
+    }
+
+    .brand .beam {
+      width: 34px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      box-shadow: 0 0 14px rgba(34, 211, 238, .45);
+    }
+
+    .brand b {
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .brand .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, .85);
+    }
+
+    header .right {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    header .right b {
+      color: var(--cyan);
+      font-weight: 400;
+    }
+
+    /* ===== main two-column stage ===== */
+    main {
+      position: absolute;
+      left: 72px;
+      top: 106px;
+      width: 1776px;
+      display: flex;
+      gap: 64px;
+      z-index: 4;
+    }
+
+    .left {
+      flex: 0 0 866px;
+      width: 866px;
+      padding-top: 6px;
+    }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font: 13px var(--mono);
+      letter-spacing: .26em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 30px;
+      height: 1px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, .6);
+    }
+
+    h1 {
+      margin: 22px 0 0;
+      font: 400 108px/1.08 var(--serif);
+      letter-spacing: -.015em;
+      color: #f0f7ff;
+      text-shadow:
+        -4px 0 rgba(34, 211, 238, .36),
+        4px 0 rgba(255, 60, 160, .24),
+        0 0 54px rgba(34, 211, 238, .10);
+    }
+
+    h1 span {
+      color: #9ff0ff;
+      text-shadow:
+        -4px 0 rgba(124, 92, 255, .55),
+        4px 0 rgba(255, 60, 160, .22),
+        0 0 54px rgba(34, 211, 238, .14);
+    }
+
+    .en {
+      margin-top: 20px;
+      font: 14px var(--mono);
+      letter-spacing: .30em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .tagline {
+      margin: 26px 0 0;
+      max-width: 820px;
+      font-size: 25px;
+      line-height: 1.8;
+      color: var(--ink-2);
+      letter-spacing: .01em;
+    }
+
+    .tagline b {
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .tagline code {
+      font: 0.82em var(--mono);
+      color: var(--cyan);
+      padding: 2px 7px;
+      border: 1px solid rgba(34, 211, 238, .22);
+      border-radius: 4px;
+      background: rgba(34, 211, 238, .07);
+    }
+
+    .facts {
+      display: flex;
+      align-items: stretch;
+      width: 846px;
+      margin-top: 30px;
+      padding: 15px 0 14px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .fact {
+      flex: 0 0 auto;
+      padding: 0 17px;
+      border-left: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .fact:first-child {
+      padding-left: 2px;
+      border-left: none;
+    }
+
+    .fact:last-child {
+      padding-right: 0;
+    }
+
+    .fact b {
+      display: block;
+      font: 400 25px/1.1 var(--mono);
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+
+    .fact b em {
+      font-style: normal;
+      color: var(--cyan);
+    }
+
+    .fact:nth-child(3) b em,
+    .fact:nth-child(5) b em {
+      color: var(--purple);
+    }
+
+    .fact span {
+      display: block;
+      margin-top: 8px;
+      font: 10px var(--mono);
+      letter-spacing: .16em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    .term {
+      width: 846px;
+      margin-top: 32px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(5, 10, 20, .84);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, .42),
+        0 0 0 1px rgba(34, 211, 238, .04);
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 38px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(rgba(13, 22, 39, .9), rgba(8, 14, 26, .86));
+      font: 12px var(--mono);
+      color: var(--ink-3);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(148, 180, 220, .22);
+    }
+
+    .dots i:first-child {
+      background: rgba(124, 92, 255, .62);
+    }
+
+    .dots i:nth-child(2) {
+      background: rgba(34, 211, 238, .55);
+    }
+
+    .dots i:nth-child(3) {
+      background: rgba(94, 230, 168, .42);
+    }
+
+    .term-bar .t {
+      color: var(--ink-2);
+    }
+
+    .term-bar .tag {
+      margin-left: auto;
+      letter-spacing: .06em;
+    }
+
+    .term-body {
+      padding: 16px 20px 17px;
+    }
+
+    .cmd {
+      font: 20px/1.4 var(--mono);
+      color: var(--ink);
+      white-space: nowrap;
+      letter-spacing: -.01em;
+    }
+
+    .cmd .prompt {
+      color: var(--cyan);
+      margin-right: 10px;
+    }
+
+    .cmd .dim {
+      color: var(--ink-2);
+    }
+
+    .cmd .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 21px;
+      margin-left: 6px;
+      vertical-align: -3px;
+      background: var(--cyan);
+      box-shadow: 0 0 12px rgba(34, 211, 238, .55);
+    }
+
+    .pipe {
+      margin-top: 12px;
+      font: 13px/1.5 var(--mono);
+      color: var(--ink-2);
+      white-space: nowrap;
+      letter-spacing: .01em;
+    }
+
+    .pipe b {
+      color: var(--cyan);
+      font-weight: 400;
+    }
+
+    .pipe i {
+      font-style: normal;
+      color: var(--ink-3);
+      margin: 0 8px;
+    }
+
+    .meta {
+      margin-top: 7px;
+      font: 11.5px/1.5 var(--mono);
+      letter-spacing: .07em;
+      color: var(--ink-3);
+    }
+
+    /* ===== right column: still + two film covers ===== */
+    .right-col {
+      flex: 0 0 846px;
+      width: 846px;
+    }
+
+    .still {
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #03050a;
+      box-shadow:
+        0 32px 86px rgba(0, 0, 0, .6),
+        0 0 0 1px rgba(34, 211, 238, .06),
+        0 0 90px rgba(34, 211, 238, .08);
+    }
+
+    .still-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 44px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(#0c1424, #080e1a);
+      font: 12px var(--mono);
+      color: var(--ink-3);
+    }
+
+    .still-bar .file {
+      color: var(--ink-2);
+    }
+
+    .still-bar .cap {
+      margin-left: auto;
+      color: var(--cyan);
+      letter-spacing: .05em;
+    }
+
+    .still img {
+      display: block;
+      width: 844px;
+      height: 475px;
+      object-fit: cover;
+    }
+
+    .still-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      border-top: 1px solid var(--line);
+      background: rgba(6, 11, 21, .92);
+      font: 11.5px var(--mono);
+      letter-spacing: .06em;
+      color: var(--ink-3);
+    }
+
+    .still-foot b {
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    .still-foot .g {
+      color: var(--cyan);
+    }
+
+    .films {
+      display: flex;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .film {
+      flex: 1 1 0;
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(8, 14, 26, .82);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .34);
+    }
+
+    .film img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .film .cap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 12px;
+      border-top: 1px solid var(--line);
+      font: 12px var(--mono);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .film .cap b {
+      font-weight: 400;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, .35);
+      background: rgba(34, 211, 238, .08);
+    }
+
+    .film.c1007 .cap b {
+      color: #b7abff;
+      border-color: rgba(124, 92, 255, .45);
+      background: rgba(124, 92, 255, .12);
+    }
+
+    .film .cap em {
+      font-style: normal;
+      color: var(--ink-3);
+      margin-left: auto;
+    }
+
+    /* ===== bottom scene timeline ===== */
+    .scene-strip {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 70px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+    }
+
+    .seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      border-radius: 3px;
+      border: 1px solid rgba(148, 180, 220, .14);
+      background: rgba(12, 21, 37, .68);
+      font: 10.5px var(--mono);
+      letter-spacing: .08em;
+      color: var(--ink-3);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .seg b {
+      color: var(--cyan);
+      font-weight: 400;
+      margin-right: 6px;
+    }
+
+    .seg.p {
+      border-color: rgba(124, 92, 255, .28);
+      background: rgba(124, 92, 255, .09);
+    }
+
+    .seg.p b {
+      color: #b7abff;
+    }
+
+    footer {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 32px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 11.5px var(--mono);
+      letter-spacing: .12em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    footer b {
+      color: var(--ink-2);
+      font-weight: 400;
+    }
+
+    footer .sep {
+      color: rgba(148, 180, 220, .3);
+      margin: 0 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="glow"></div>
+  <div class="grid"></div>
+  <div class="vignette"></div>
+
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span class="beam"></span>
+      <span><b>Making Of</b> · 代码如何拍出两部短片</span>
+    </div>
+    <div class="right">
+      <span>src/1007 + src/1008 + src/making-of</span>
+      <span><b>200 s</b> · 6000 frames · 1920×1080</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="left">
+      <div class="kicker">Code-Rendered Short Films · Making Of</div>
+      <h1>代码如何<br><span>拍出两部短片</span></h1>
+      <div class="en">How Two Short Films Are Made of Code</div>
+      <p class="tagline">
+        没有摄像机，没有演员，也没有剪辑软件。<br>
+        从 <code>renderAt(t)</code> 到 ffmpeg，<b>每一帧、每一秒声音</b>都由代码生成。
+      </p>
+
+      <div class="facts">
+        <div class="fact"><b><em>200</em> s</b><span>Duration</span></div>
+        <div class="fact"><b><em>6000</em> frames</b><span>PNG Sequence</span></div>
+        <div class="fact"><b>1920×1080</b><span>Resolution</span></div>
+        <div class="fact"><b>30 fps</b><span>Frame Rate</span></div>
+        <div class="fact"><b>H.264 + AAC</b><span>Encode</span></div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="t">bash · one command</span>
+          <span class="tag">audio → frames → mp4 → cover</span>
+        </div>
+        <div class="term-body">
+          <div class="cmd"><span class="prompt">$</span>bash src/making-of/render.sh --workers=6<span
+              class="cursor"></span></div>
+          <div class="pipe">
+            <b>audio.py</b> → 48 kHz WAV<i>→</i><b>frames/%05d.png</b> × 6000<i>→</i><b>making-of.mp4</b><i>→</i><b>cover.png</b>
+          </div>
+          <div class="meta">libx264 · CRF 17 · yuv420p · +faststart · Chromium 1920×1080</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="still">
+        <div class="still-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="file">src/1008/film.html</span>
+          <span>#1008 · 实时渲染对照</span>
+          <span class="cap">renderAt(32.23)</span>
+        </div>
+        <img src="assets/thumbs/frame_00967.jpg" alt="《高价回收》成片画面">
+        <div class="still-foot">
+          <span><b>frames/%05d.png</b> · 1200 frames for #1008 · 1380 frames for #1007</span>
+          <span class="g">H.264 · AAC · faststart</span>
+        </div>
+      </div>
+
+      <div class="films">
+        <div class="film c1007">
+          <img src="../1007/cover.png" alt="《我在雾里》封面">
+          <div class="cap"><b>#1007</b><span>《我在雾里》</span><em>46 s · 1380 frames</em></div>
+        </div>
+        <div class="film c1008">
+          <img src="../1008/cover.png" alt="《高价回收》封面">
+          <div class="cap"><b>#1008</b><span>《高价回收》</span><em>40 s · 1200 frames</em></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="scene-strip">
+    <div class="seg" style="flex: 10"><b>S0</b>冷开场</div>
+    <div class="seg p" style="flex: 18"><b>S1</b>两部成片</div>
+    <div class="seg" style="flex: 20"><b>S2</b>仓库结构</div>
+    <div class="seg p" style="flex: 30"><b>S3</b>renderAt(t)</div>
+    <div class="seg" style="flex: 30"><b>S4</b>视觉巧思</div>
+    <div class="seg p" style="flex: 28"><b>S5</b>合成声音</div>
+    <div class="seg" style="flex: 28"><b>S6</b>逐帧渲染</div>
+    <div class="seg p" style="flex: 20"><b>S7</b>编码与封面</div>
+    <div class="seg" style="flex: 16"><b>S8</b>一键重建</div>
+  </div>
+
+  <footer>
+    <span><b>9 Scenes</b><span class="sep">/</span><b>50+ Captions</b><span class="sep">/</span><b>6 Workers</b><span class="sep">/</span><b>1 Command</b></span>
+    <span>BBS Archive · Making Of · 2026</span>
+  </footer>
+</body>
+
+</html>
